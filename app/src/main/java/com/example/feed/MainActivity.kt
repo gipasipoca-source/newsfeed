@@ -318,7 +318,14 @@ class MainActivity : AppCompatActivity() {
                 (currentQuery.isEmpty() ||
                     it.title.contains(currentQuery, ignoreCase = true) ||
                     it.source.contains(currentQuery, ignoreCase = true))
-        }
+        }.sortedWith(
+            compareBy<NewsItem>(
+                // In "Tutti" prima l'Attualità, poi il resto.
+                { if (selectedCategory == ALL_CATEGORY && it.category == "Attualità") 0 else 1 },
+                // Dentro ogni gruppo, prima le notizie con foto.
+                { if (it.imageUrl.isNotEmpty()) 0 else 1 }
+            )
+        )
         adapter.notifyDataSetChanged()
     }
 
