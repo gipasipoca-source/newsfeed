@@ -7,7 +7,7 @@ import androidx.appcompat.app.AppCompatDelegate
  * Preferenza del tema:
  * - Chiaro: sempre chiaro.
  * - Scuro: sempre scuro.
- * - Automatico (predefinito): scuro, anche se il telefono è impostato su chiaro.
+ * - Automatico (predefinito): segue il tema del sistema.
  */
 object ThemeSettings {
     const val CHOICE_AUTO = 0
@@ -32,8 +32,8 @@ object ThemeSettings {
         AppCompatDelegate.setDefaultNightMode(
             when (get(context)) {
                 CHOICE_LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-                // Automatico e Scuro restano entrambi scuri, indipendentemente dal sistema.
-                else -> AppCompatDelegate.MODE_NIGHT_YES
+                CHOICE_DARK -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
             }
         )
     }
