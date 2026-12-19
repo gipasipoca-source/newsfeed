@@ -22,11 +22,11 @@ class SettingsActivity : AppCompatActivity() {
         )
 
         // Imposta la scelta attuale prima di collegare il listener.
-        group.check(idByChoice[ThemeSettings.get(this)] ?: R.id.radio_dark)
+        group.check(idByChoice[ThemeSettings.get(this)] ?: R.id.radio_auto)
 
         group.setOnCheckedChangeListener { _, checkedId ->
             val choice = idByChoice.entries.firstOrNull { it.value == checkedId }?.key
-                ?: ThemeSettings.CHOICE_DARK
+                ?: ThemeSettings.CHOICE_AUTO
             ThemeSettings.set(this, choice)
             // Cambiando il tema l'activity viene ricreata con i nuovi colori.
             ThemeSettings.apply(this)

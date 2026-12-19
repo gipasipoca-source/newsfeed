@@ -46,6 +46,9 @@ class MainActivity : AppCompatActivity() {
         "https://www.tuttoandroid.net/feed/"
     )
 
+    private val userAgent = "Mozilla/5.0 (Linux; Android 14) FeedApp/1.2"
+    private val imgRegex = Regex("<img[^>]+src=[\"']([^\"']+)[\"']", RegexOption.IGNORE_CASE)
+
     private val items = mutableListOf<NewsItem>()   // tutte le notizie caricate
     private val shown = mutableListOf<NewsItem>()   // notizie filtrate dalla ricerca
     private var currentQuery = ""
@@ -123,10 +126,16 @@ class MainActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
     }
 
-    private fun parseFeed(feedUrl: String): List<NewsItem> {
-        val connection = URL(feedUrl).openConnection() as HttpURLConnection
+    private fun open(url: String): HttpURLConnection {
+        val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = 10_000
         connection.readTimeout = 10_000
+        connection.setRequestProperty("User-Agent", userAgent)
+        return connection
+    }
+
+    private fun parseFeed(feedUrl: String): List<NewsItem> {
+        val connection = open(feedUrl)
         try {
             connection.inputStream.use { stream ->
                 val parser = Xml.newPullParser()
@@ -141,6 +150,7 @@ class MainActivity : AppCompatActivity() {
                 var link = ""
                 var image = ""
                 var published = ""
+                var description = ""
 
                 var event = parser.eventType
                 while (event != XmlPullParser.END_DOCUMENT) {
@@ -154,6 +164,7 @@ class MainActivity : AppCompatActivity() {
                                     link = ""
                                     image = ""
                                     published = ""
+                                    description = ""
                                 }
                                 // Atom usa <link href="..."/>
                                 inItem && tag == "link" && link.isEmpty() ->
@@ -176,6 +187,8 @@ class MainActivity : AppCompatActivity() {
                                     "title" -> title += text
                                     "link" -> link += text
                                     "pubDate", "published", "updated" -> published += text
+                                    "description", "summary", "content", "content:encoded" ->
+                                        description += text
                                 }
                             } else if (tag == "title" && feedTitle.isEmpty()) {
                                 // Il primo titolo fuori dagli item è il nome della testata.
@@ -185,6 +198,10 @@ class MainActivity : AppCompatActivity() {
                         XmlPullParser.END_TAG -> {
                             if (parser.name == "item" || parser.name == "entry") {
                                 if (title.isNotBlank() && link.isNotBlank()) {
+                                    // Se il feed non ha un'immagine dedicata, cerca la prima <img> nel testo.
+                                    if (image.isEmpty()) {
+                                        image = imgRegex.find(description)?.groupValues?.get(1).orEmpty()
+                                    }
                                     out.add(
                                         NewsItem(
                                             title = title.trim(),
@@ -215,9 +232,7 @@ class MainActivity : AppCompatActivity() {
         }
         Thread {
             val bitmap: Bitmap? = try {
-                val connection = URL(url).openConnection() as HttpURLConnection
-                connection.connectTimeout = 10_000
-                connection.readTimeout = 10_000
+                val connection = open(url)
                 connection.inputStream.use { BitmapFactory.decodeStream(it) }
             } catch (e: Exception) {
                 null

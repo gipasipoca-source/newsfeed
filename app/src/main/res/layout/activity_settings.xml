@@ -91,7 +91,7 @@
                 android:buttonTint="@color/app_accent"
                 android:minHeight="56dp"
                 android:paddingStart="12dp"
-                android:text="Automatico (segue il sistema)"
+                android:text="Automatico (sempre scuro)"
                 android:textColor="@color/app_text"
                 android:textSize="17sp" />
         </RadioGroup>
