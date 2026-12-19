@@ -5,16 +5,43 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Palazzo: tetto e corpo bianchi -->
+    <!-- Foglio del giornale, bianco con angoli arrotondati -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M34,26 H74 V31 H34 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,31 H70 V78 H38 Z" />
+        android:pathData="M33,26 H75 A5,5 0 0 1 80,31 V77 A5,5 0 0 1 75,82 H33 A5,5 0 0 1 28,77 V31 A5,5 0 0 1 33,26 Z" />
 
-    <!-- Finestre e portone in colore di sfondo, così risultano traforate -->
+    <!-- Testata in alto -->
     <path
         android:fillColor="#6A35B0"
-        android:pathData="M42,36 h8 v6 h-8 Z M58,36 h8 v6 h-8 Z M42,46 h8 v6 h-8 Z M58,46 h8 v6 h-8 Z M42,56 h8 v6 h-8 Z M58,56 h8 v6 h-8 Z M50,66 h8 v12 h-8 Z" />
+        android:pathData="M34,32 H74 V39 H34 Z" />
+
+    <!-- Fotografia -->
+    <path
+        android:fillColor="#C9A6FF"
+        android:pathData="M34,44 H49 V58 H34 Z" />
+
+    <!-- Colonna di testo accanto alla foto -->
+    <path
+        android:fillColor="#6A35B0"
+        android:pathData="M53,44 H74 V46.5 H53 Z" />
+    <path
+        android:fillColor="#6A35B0"
+        android:pathData="M53,49 H74 V51.5 H53 Z" />
+    <path
+        android:fillColor="#6A35B0"
+        android:pathData="M53,54 H70 V56.5 H53 Z" />
+
+    <!-- Righe di testo a tutta larghezza -->
+    <path
+        android:fillColor="#6A35B0"
+        android:pathData="M34,62 H74 V64.5 H34 Z" />
+    <path
+        android:fillColor="#6A35B0"
+        android:pathData="M34,67 H74 V69.5 H34 Z" />
+    <path
+        android:fillColor="#6A35B0"
+        android:pathData="M34,72 H68 V74.5 H34 Z" />
+    <path
+        android:fillColor="#6A35B0"
+        android:pathData="M34,77 H60 V79.5 H34 Z" />
 </vector>
