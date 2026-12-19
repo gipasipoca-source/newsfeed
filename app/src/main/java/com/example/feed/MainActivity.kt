@@ -1,6 +1,6 @@
 package com.example.feed
 
-import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -8,15 +8,21 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Xml
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import org.xmlpull.v1.XmlPullParser
 import java.net.HttpURLConnection
 import java.net.URL
@@ -31,7 +37,7 @@ data class NewsItem(
     val published: String
 )
 
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
 
     // Fonti RSS. Aggiungi o rimuovi righe qui.
     private val feeds = listOf(
@@ -41,24 +47,71 @@ class MainActivity : Activity() {
         "https://www.tuttoandroid.net/feed/"
     )
 
-    private val items = mutableListOf<NewsItem>()
+    private val items = mutableListOf<NewsItem>()   // tutte le notizie caricate
+    private val shown = mutableListOf<NewsItem>()   // notizie filtrate dalla ricerca
+    private var currentQuery = ""
     private lateinit var adapter: NewsAdapter
     private val mainHandler = Handler(Looper.getMainLooper())
     private val imageCache = HashMap<String, Bitmap>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Il tema va impostato prima di creare la vista.
+        AppCompatDelegate.setDefaultNightMode(nightModeFor(savedThemeChoice()))
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        val search = findViewById<EditText>(R.id.search)
         val list = findViewById<ListView>(R.id.list)
+        val themeButton = findViewById<TextView>(R.id.theme_button)
+
         adapter = NewsAdapter()
         list.adapter = adapter
         list.setOnItemClickListener { _, _, position, _ ->
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(items[position].link)))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(shown[position].link)))
         }
+
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                applyFilter(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
+        themeButton.setOnClickListener { showThemeDialog() }
 
         loadFeeds()
     }
+
+    // --- Tema: chiaro, scuro o automatico (segue il sistema) ---
+
+    private fun savedThemeChoice(): Int =
+        getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("theme_choice", 0)
+
+    private fun nightModeFor(choice: Int): Int = when (choice) {
+        1 -> AppCompatDelegate.MODE_NIGHT_NO      // chiaro
+        2 -> AppCompatDelegate.MODE_NIGHT_YES     // scuro
+        else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM // automatico
+    }
+
+    private fun showThemeDialog() {
+        val labels = arrayOf("Chiaro", "Scuro", "Automatico")
+        AlertDialog.Builder(this)
+            .setTitle("Tema")
+            .setSingleChoiceItems(labels, savedThemeChoice()) { dialog, which ->
+                getSharedPreferences("settings", Context.MODE_PRIVATE)
+                    .edit()
+                    .putInt("theme_choice", which)
+                    .apply()
+                dialog.dismiss()
+                // Cambiando la modalità l'activity viene ricreata con il nuovo tema.
+                AppCompatDelegate.setDefaultNightMode(nightModeFor(which))
+            }
+            .setNegativeButton("Annulla", null)
+            .show()
+    }
+
+    // --- Notizie ---
 
     private fun loadFeeds() {
         Thread {
@@ -73,12 +126,23 @@ class MainActivity : Activity() {
             runOnUiThread {
                 items.clear()
                 items += result
-                adapter.notifyDataSetChanged()
+                applyFilter(currentQuery)
                 if (result.isEmpty()) {
                     Toast.makeText(this, "Nessuna notizia caricata", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
+    }
+
+    private fun applyFilter(query: String) {
+        currentQuery = query.trim()
+        shown.clear()
+        shown += items.filter {
+            currentQuery.isEmpty() ||
+                it.title.contains(currentQuery, ignoreCase = true) ||
+                it.source.contains(currentQuery, ignoreCase = true)
+        }
+        adapter.notifyDataSetChanged()
     }
 
     private fun parseFeed(feedUrl: String): List<NewsItem> {
@@ -201,16 +265,16 @@ class MainActivity : Activity() {
     }
 
     private inner class NewsAdapter : BaseAdapter() {
-        override fun getCount(): Int = items.size
+        override fun getCount(): Int = shown.size
 
-        override fun getItem(position: Int): Any = items[position]
+        override fun getItem(position: Int): Any = shown[position]
 
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             val view = convertView
                 ?: LayoutInflater.from(this@MainActivity).inflate(R.layout.item_news, parent, false)
-            val item = items[position]
+            val item = shown[position]
 
             view.findViewById<TextView>(R.id.title).text = item.title
             view.findViewById<TextView>(R.id.source).text = item.source
