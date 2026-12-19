@@ -253,95 +253,19 @@
                     android:paddingEnd="20dp"
                     android:paddingTop="16dp"
                     android:paddingBottom="8dp"
-                    android:text="Sezioni nella barra in alto"
+                    android:text="Barra in alto e fonti"
                     android:textColor="?attr/app_muted"
                     android:textSize="14sp" />
 
-                <CheckBox
-                    android:id="@+id/sec_attualita"
+                <TextView
+                    android:id="@+id/open_sources"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:buttonTint="?attr/app_accent"
                     android:minHeight="56dp"
-                    android:paddingStart="12dp"
-                    android:text="Attualità"
-                    android:textColor="?attr/app_text"
-                    android:textSize="17sp" />
-
-                <CheckBox
-                    android:id="@+id/sec_cronaca"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="?attr/app_accent"
-                    android:minHeight="56dp"
-                    android:paddingStart="12dp"
-                    android:text="Cronaca"
-                    android:textColor="?attr/app_text"
-                    android:textSize="17sp" />
-
-                <CheckBox
-                    android:id="@+id/sec_economia"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="?attr/app_accent"
-                    android:minHeight="56dp"
-                    android:paddingStart="12dp"
-                    android:text="Economia"
-                    android:textColor="?attr/app_text"
-                    android:textSize="17sp" />
-
-                <CheckBox
-                    android:id="@+id/sec_tecnologia"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="?attr/app_accent"
-                    android:minHeight="56dp"
-                    android:paddingStart="12dp"
-                    android:text="Tecnologia"
-                    android:textColor="?attr/app_text"
-                    android:textSize="17sp" />
-
-                <CheckBox
-                    android:id="@+id/sec_sport"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="?attr/app_accent"
-                    android:minHeight="56dp"
-                    android:paddingStart="12dp"
-                    android:text="Sport"
-                    android:textColor="?attr/app_text"
-                    android:textSize="17sp" />
-
-                <CheckBox
-                    android:id="@+id/sec_auto"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="?attr/app_accent"
-                    android:minHeight="56dp"
-                    android:paddingStart="12dp"
-                    android:text="Auto"
-                    android:textColor="?attr/app_text"
-                    android:textSize="17sp" />
-
-                <CheckBox
-                    android:id="@+id/sec_gaming"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="?attr/app_accent"
-                    android:minHeight="56dp"
-                    android:paddingStart="12dp"
-                    android:text="Gaming"
-                    android:textColor="?attr/app_text"
-                    android:textSize="17sp" />
-
-                <CheckBox
-                    android:id="@+id/sec_cremona"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="?attr/app_accent"
-                    android:minHeight="56dp"
-                    android:paddingStart="12dp"
-                    android:text="Cremona"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:gravity="center_vertical"
+                    android:text="Sezioni e fonti ›"
                     android:textColor="?attr/app_text"
                     android:textSize="17sp" />
             </LinearLayout>

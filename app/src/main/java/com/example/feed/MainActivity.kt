@@ -198,7 +198,7 @@ class MainActivity : AppCompatActivity() {
         swipe.isRefreshing = true
         Thread {
             val fresh = mutableListOf<NewsItem>()
-            for (feed in FeedParser.feeds) {
+            for (feed in Sources.activeFeeds(this)) {
                 try {
                     fresh += FeedParser.fetchFeed(feed).map { it.copy(category = FeedParser.categoryOf(feed)) }
                 } catch (e: Exception) {

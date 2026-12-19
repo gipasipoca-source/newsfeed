@@ -16,7 +16,7 @@ class NewsWorker(context: Context, params: WorkerParameters) : Worker(context, p
 
         // Le prime notizie di ogni testata sono quelle in evidenza.
         val topStories = mutableListOf<NewsItem>()
-        for (feed in FeedParser.feeds) {
+        for (feed in Sources.activeFeeds(context)) {
             try {
                 topStories += FeedParser.fetchFeed(feed).take(TOP_PER_FEED)
             } catch (e: Exception) {
