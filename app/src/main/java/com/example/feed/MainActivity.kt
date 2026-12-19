@@ -1,6 +1,12 @@
 package com.example.feed
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import androidx.activity.result.contract.ActivityResultContracts
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -50,6 +56,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var weatherView: TextView
     private var appliedTheme = -1
     private val cachePrefs by lazy { getSharedPreferences("cache", MODE_PRIVATE) }
+
+    // Se l'utente concede la posizione, ricarica le notizie e il meteo della sua zona.
+    private val locationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) loadFeeds()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Il tema va impostato prima di creare la vista.
@@ -114,7 +126,32 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
+        if (!hasLocationPermission()) {
+            locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
         loadFeeds()
+    }
+
+    private fun hasLocationPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+
+    /** Ultima posizione nota del telefono (senza Google Play Services). Null se non disponibile. */
+    @SuppressLint("MissingPermission")
+    private fun lastKnownLocation(): Location? {
+        if (!hasLocationPermission()) return null
+        val manager = getSystemService(LOCATION_SERVICE) as LocationManager
+        return listOf(
+            LocationManager.NETWORK_PROVIDER,
+            LocationManager.GPS_PROVIDER,
+            LocationManager.PASSIVE_PROVIDER
+        ).mapNotNull {
+            try {
+                manager.getLastKnownLocation(it)
+            } catch (e: Exception) {
+                null
+            }
+        }.maxByOrNull { it.time }
     }
 
     override fun onResume() {
@@ -142,7 +179,9 @@ class MainActivity : AppCompatActivity() {
             } else {
                 loadCache()
             }
-            val weather = fetchWeather()
+            // Meteo della posizione del telefono; se non disponibile, Cremona.
+            val location = lastKnownLocation()
+            val weather = fetchWeather(location?.latitude ?: 45.13, location?.longitude ?: 10.02)
             runOnUiThread {
                 weather?.let { weatherView.text = it }
                 items.clear()
@@ -200,12 +239,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Meteo attuale per Cremona con Open-Meteo (gratuito, senza chiave).
+     * Meteo attuale nella posizione indicata con Open-Meteo (gratuito, senza chiave).
      * Restituisce null se non c'è connessione.
      */
-    private fun fetchWeather(): String? = try {
+    private fun fetchWeather(lat: Double, lon: Double): String? = try {
         val url = "https://api.open-meteo.com/v1/forecast" +
-            "?latitude=45.13&longitude=10.02&current=temperature_2m,weather_code"
+            "?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code"
         val body = FeedParser.openConnection(url).inputStream.bufferedReader().use { it.readText() }
         val current = JSONObject(body).getJSONObject("current")
         val temp = Math.round(current.getDouble("temperature_2m"))
