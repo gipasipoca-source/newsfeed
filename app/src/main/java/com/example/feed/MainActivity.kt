@@ -15,7 +15,8 @@ import android.os.Handler
 import android.graphics.Typeface
 import android.os.Looper
 import android.util.TypedValue
-import android.widget.LinearLayout
+import android.widget.GridLayout
+import android.view.Gravity
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -48,7 +49,7 @@ class MainActivity : AppCompatActivity() {
     private val shown = mutableListOf<NewsItem>()   // notizie filtrate dalla ricerca
     private var currentQuery = ""
     private var selectedCategory = ALL_CATEGORY
-    private lateinit var categoriesRow: LinearLayout
+    private lateinit var categoriesRow: GridLayout
     private lateinit var adapter: NewsAdapter
     private lateinit var swipe: SwipeRefreshLayout
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -93,11 +94,13 @@ class MainActivity : AppCompatActivity() {
                 tag = name
                 val horizontal = (12 * density).toInt()
                 val vertical = (8 * density).toInt()
+                gravity = Gravity.CENTER
                 setPadding(horizontal, vertical, horizontal, vertical)
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = (6 * density).toInt() }
+                val margin = (4 * density).toInt()
+                layoutParams = GridLayout.LayoutParams(
+                    GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL, 1f),
+                    GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL, 1f)
+                ).apply { setMargins(margin, margin, margin, margin) }
                 setOnClickListener { selectCategory(name) }
             }
             categoriesRow.addView(chip)
