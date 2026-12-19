@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.widget.CheckBox
 import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,6 +64,25 @@ class SettingsActivity : AppCompatActivity() {
             val minutes = idByInterval.entries.firstOrNull { it.value == checkedId }?.key
                 ?: Notifier.DEFAULT_INTERVAL
             Notifier.setInterval(this, minutes)
+        }
+
+        // Sezioni nella barra in alto: una casella per ogni sezione.
+        val sectionBoxes = mapOf(
+            "Attualità" to R.id.sec_attualita,
+            "Cronaca" to R.id.sec_cronaca,
+            "Economia" to R.id.sec_economia,
+            "Tecnologia" to R.id.sec_tecnologia,
+            "Sport" to R.id.sec_sport,
+            "Auto" to R.id.sec_auto,
+            "Gaming" to R.id.sec_gaming,
+            "Cremona" to R.id.sec_cremona
+        )
+        val enabledSections = Sections.enabled(this)
+        for ((name, id) in sectionBoxes) {
+            findViewById<CheckBox>(id).apply {
+                isChecked = name in enabledSections
+                setOnCheckedChangeListener { _, checked -> Sections.setEnabled(this@SettingsActivity, name, checked) }
+            }
         }
 
         notifSwitch = findViewById(R.id.notif_switch)

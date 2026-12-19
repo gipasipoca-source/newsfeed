@@ -38,9 +38,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 private const val ALL_CATEGORY = "Tutti"
-private val CATEGORIES = listOf(
-    ALL_CATEGORY, "Attualità", "Cronaca", "Economia", "Tecnologia", "Sport", "Auto", "Gaming", "Cremona"
-)
 /** Numero massimo di notizie salvate per l'uso offline. */
 private const val CACHE_SIZE = 200
 private const val KEY_CATEGORY = "selected_category"
@@ -65,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     }
     private lateinit var weatherView: TextView
     private var appliedTheme = -1
+    private var appliedSections: List<String> = emptyList()
     private val cachePrefs by lazy { getSharedPreferences("cache", MODE_PRIVATE) }
 
     // Se l'utente concede la posizione, ricarica le notizie e il meteo della sua zona.
@@ -77,6 +75,7 @@ class MainActivity : AppCompatActivity() {
         // Il tema va impostato prima di creare la vista.
         ThemeSettings.apply(this)
         appliedTheme = ThemeSettings.get(this)
+        appliedSections = Sections.enabled(this)
         super.onCreate(savedInstanceState)
         // Dopo un cambio tema la schermata viene ricreata: ripristina la sezione scelta.
         savedInstanceState?.getString(KEY_CATEGORY)?.let { selectedCategory = it }
@@ -98,7 +97,8 @@ class MainActivity : AppCompatActivity() {
         // Barra delle sezioni: una pillola per ogni categoria.
         categoriesRow = header.findViewById(R.id.categories)
         val density = resources.displayMetrics.density
-        CATEGORIES.forEach { name ->
+        // Tutti più le sezioni attive scelte nelle Impostazioni.
+        (listOf(ALL_CATEGORY) + Sections.enabled(this)).forEach { name ->
             val chip = TextView(this).apply {
                 text = name
                 textSize = 14f
@@ -190,8 +190,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Se il tema è cambiato nelle impostazioni, ricrea la schermata con i nuovi colori.
-        if (ThemeSettings.get(this) != appliedTheme) recreate()
+        // Se tema o sezioni sono cambiati nelle impostazioni, ricrea la schermata.
+        if (ThemeSettings.get(this) != appliedTheme || Sections.enabled(this) != appliedSections) recreate()
     }
 
     private fun loadFeeds() {
