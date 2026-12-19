@@ -49,7 +49,14 @@ class MainActivity : AppCompatActivity() {
         "https://www.corriere.it/dynamic-feed/rss/section/Politica.xml",
         "https://www.corriere.it/dynamic-feed/rss/section/Economia.xml",
         "https://www.corriere.it/dynamic-feed/rss/section/Sport.xml",
-        "https://www.lastampa.it/rss/copertina.xml"
+        "https://www.lastampa.it/rss/copertina.xml",
+        "https://www.corrieredellosport.it/rss",
+        "https://www.rainews.it/rss/sport",
+        "https://multiplayer.it/feed/rss/articoli/",
+        "https://www.ign.com/rss/v2/articles/feed",
+        "https://hdblog.it/feed",
+        "https://www.wired.it/feed/rss",
+        "https://smartworld.it/feed"
     )
 
     private val userAgent = "Mozilla/5.0 (Linux; Android 14) FeedApp/1.2"
