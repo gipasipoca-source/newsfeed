@@ -102,18 +102,16 @@ class MainActivity : AppCompatActivity() {
         // Tutti più le sezioni attive scelte nelle Impostazioni.
         (listOf(ALL_CATEGORY) + Sections.enabled(this)).forEach { name ->
             val chip = TextView(this).apply {
-                text = name
-                textSize = 14f
+                text = "${iconOf(name)}  $name"
+                textSize = 15f
                 tag = name
-                val horizontal = (12 * density).toInt()
-                val vertical = (8 * density).toInt()
-                gravity = Gravity.CENTER
+                val horizontal = (14 * density).toInt()
+                val vertical = (10 * density).toInt()
                 setPadding(horizontal, vertical, horizontal, vertical)
-                val margin = (4 * density).toInt()
-                layoutParams = GridLayout.LayoutParams(
-                    GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL, 1f),
-                    GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL, 1f)
-                ).apply { setMargins(margin, margin, margin, margin) }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = (4 * density).toInt() }
                 setOnClickListener { selectCategory(name) }
             }
             categoriesRow.addView(chip)
