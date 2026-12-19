@@ -1,6 +1,5 @@
 package com.example.feed
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -20,9 +19,9 @@ import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import org.xmlpull.v1.XmlPullParser
 import java.net.HttpURLConnection
 import java.net.URL
@@ -51,18 +50,23 @@ class MainActivity : AppCompatActivity() {
     private val shown = mutableListOf<NewsItem>()   // notizie filtrate dalla ricerca
     private var currentQuery = ""
     private lateinit var adapter: NewsAdapter
+    private lateinit var swipe: SwipeRefreshLayout
     private val mainHandler = Handler(Looper.getMainLooper())
     private val imageCache = HashMap<String, Bitmap>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Il tema va impostato prima di creare la vista.
-        AppCompatDelegate.setDefaultNightMode(nightModeFor(savedThemeChoice()))
+        ThemeSettings.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        swipe = findViewById(R.id.swipe)
+        swipe.setColorSchemeColors(ContextCompat.getColor(this, R.color.app_accent))
+        swipe.setOnRefreshListener { loadFeeds() }
+
         val search = findViewById<EditText>(R.id.search)
         val list = findViewById<ListView>(R.id.list)
-        val themeButton = findViewById<TextView>(R.id.theme_button)
+        val settingsButton = findViewById<TextView>(R.id.settings_button)
 
         adapter = NewsAdapter()
         list.adapter = adapter
@@ -78,42 +82,15 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        themeButton.setOnClickListener { showThemeDialog() }
+        settingsButton.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
 
         loadFeeds()
     }
 
-    // --- Tema: chiaro, scuro o automatico (segue il sistema) ---
-
-    private fun savedThemeChoice(): Int =
-        getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("theme_choice", 0)
-
-    private fun nightModeFor(choice: Int): Int = when (choice) {
-        1 -> AppCompatDelegate.MODE_NIGHT_NO      // chiaro
-        2 -> AppCompatDelegate.MODE_NIGHT_YES     // scuro
-        else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM // automatico
-    }
-
-    private fun showThemeDialog() {
-        val labels = arrayOf("Chiaro", "Scuro", "Automatico")
-        AlertDialog.Builder(this)
-            .setTitle("Tema")
-            .setSingleChoiceItems(labels, savedThemeChoice()) { dialog, which ->
-                getSharedPreferences("settings", Context.MODE_PRIVATE)
-                    .edit()
-                    .putInt("theme_choice", which)
-                    .apply()
-                dialog.dismiss()
-                // Cambiando la modalità l'activity viene ricreata con il nuovo tema.
-                AppCompatDelegate.setDefaultNightMode(nightModeFor(which))
-            }
-            .setNegativeButton("Annulla", null)
-            .show()
-    }
-
-    // --- Notizie ---
-
     private fun loadFeeds() {
+        swipe.isRefreshing = true
         Thread {
             val result = mutableListOf<NewsItem>()
             for (feed in feeds) {
@@ -127,6 +104,7 @@ class MainActivity : AppCompatActivity() {
                 items.clear()
                 items += result
                 applyFilter(currentQuery)
+                swipe.isRefreshing = false
                 if (result.isEmpty()) {
                     Toast.makeText(this, "Nessuna notizia caricata", Toast.LENGTH_LONG).show()
                 }
