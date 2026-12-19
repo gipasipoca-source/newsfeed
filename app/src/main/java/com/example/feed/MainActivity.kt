@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var weatherView: TextView
     private var appliedTheme = -1
     private var appliedSections: List<String> = emptyList()
+    private var appliedSources: List<String> = emptyList()
     private val cachePrefs by lazy { getSharedPreferences("cache", MODE_PRIVATE) }
 
     // Se l'utente concede la posizione, ricarica le notizie e il meteo della sua zona.
@@ -76,6 +77,7 @@ class MainActivity : AppCompatActivity() {
         ThemeSettings.apply(this)
         appliedTheme = ThemeSettings.get(this)
         appliedSections = Sections.enabled(this)
+        appliedSources = Sources.activeFeeds(this)
         super.onCreate(savedInstanceState)
         // Dopo un cambio tema la schermata viene ricreata: ripristina la sezione scelta.
         savedInstanceState?.getString(KEY_CATEGORY)?.let { selectedCategory = it }
@@ -191,7 +193,12 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // Se tema o sezioni sono cambiati nelle impostazioni, ricrea la schermata.
-        if (ThemeSettings.get(this) != appliedTheme || Sections.enabled(this) != appliedSections) recreate()
+        if (ThemeSettings.get(this) != appliedTheme ||
+            Sections.enabled(this) != appliedSections ||
+            Sources.activeFeeds(this) != appliedSources
+        ) {
+            recreate()
+        }
     }
 
     private fun loadFeeds() {
