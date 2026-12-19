@@ -17,14 +17,19 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 
-/** Gestisce le notifiche delle notizie importanti: attivazione, pianificazione e invio. */
+/** Gestisce le notifiche delle notizie importanti: attivazione, frequenza, pianificazione e invio. */
 object Notifier {
 
     const val CHANNEL_ID = "news"
     const val WORK_NAME = "news_check"
 
+    /** Frequenze selezionabili, in minuti. Il minimo consentito da Android è 15. */
+    val INTERVALS = listOf(15, 30, 60, 120)
+    const val DEFAULT_INTERVAL = 30
+
     private const val PREFS = "settings"
     private const val KEY_ENABLED = "notifications"
+    private const val KEY_INTERVAL = "notification_interval"
     private const val KEY_SEEN = "seen_links"
 
     private fun prefs(context: Context) =
@@ -32,19 +37,31 @@ object Notifier {
 
     fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
 
+    fun interval(context: Context): Int = prefs(context).getInt(KEY_INTERVAL, DEFAULT_INTERVAL)
+
+    /** Salva la frequenza; se le notifiche sono attive, ripianifica subito il controllo. */
+    fun setInterval(context: Context, minutes: Int) {
+        prefs(context).edit().putInt(KEY_INTERVAL, minutes).apply()
+        if (isEnabled(context)) schedule(context)
+    }
+
     fun enable(context: Context) {
         prefs(context).edit().putBoolean(KEY_ENABLED, true).apply()
         ensureChannel(context)
-        val request = PeriodicWorkRequestBuilder<NewsWorker>(30, TimeUnit.MINUTES)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .build()
-        WorkManager.getInstance(context)
-            .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+        schedule(context)
     }
 
     fun disable(context: Context) {
         prefs(context).edit().putBoolean(KEY_ENABLED, false).apply()
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+    }
+
+    private fun schedule(context: Context) {
+        val request = PeriodicWorkRequestBuilder<NewsWorker>(interval(context).toLong(), TimeUnit.MINUTES)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(context)
+            .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
     fun ensureChannel(context: Context) {

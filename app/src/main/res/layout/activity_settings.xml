@@ -150,6 +150,80 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/card_bg"
+                android:clipToOutline="true"
+                android:orientation="vertical"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="8dp"
+                    android:text="Ogni quanto ricevere le notifiche"
+                    android:textColor="@color/app_muted"
+                    android:textSize="14sp" />
+
+                <RadioGroup
+                    android:id="@+id/interval_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/radio_15"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="@color/app_accent"
+                        android:minHeight="56dp"
+                        android:paddingStart="12dp"
+                        android:text="Ogni 15 minuti"
+                        android:textColor="@color/app_text"
+                        android:textSize="17sp" />
+
+                    <RadioButton
+                        android:id="@+id/radio_30"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="@color/app_accent"
+                        android:minHeight="56dp"
+                        android:paddingStart="12dp"
+                        android:text="Ogni 30 minuti"
+                        android:textColor="@color/app_text"
+                        android:textSize="17sp" />
+
+                    <RadioButton
+                        android:id="@+id/radio_60"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="@color/app_accent"
+                        android:minHeight="56dp"
+                        android:paddingStart="12dp"
+                        android:text="Ogni ora"
+                        android:textColor="@color/app_text"
+                        android:textSize="17sp" />
+
+                    <RadioButton
+                        android:id="@+id/radio_120"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="@color/app_accent"
+                        android:minHeight="56dp"
+                        android:paddingStart="12dp"
+                        android:text="Ogni 2 ore"
+                        android:textColor="@color/app_text"
+                        android:textSize="17sp" />
+                </RadioGroup>
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

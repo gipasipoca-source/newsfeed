@@ -50,6 +50,20 @@ class SettingsActivity : AppCompatActivity() {
             ThemeSettings.apply(this)
         }
 
+        val intervalGroup = findViewById<RadioGroup>(R.id.interval_group)
+        val idByInterval = mapOf(
+            15 to R.id.radio_15,
+            30 to R.id.radio_30,
+            60 to R.id.radio_60,
+            120 to R.id.radio_120
+        )
+        intervalGroup.check(idByInterval[Notifier.interval(this)] ?: R.id.radio_30)
+        intervalGroup.setOnCheckedChangeListener { _, checkedId ->
+            val minutes = idByInterval.entries.firstOrNull { it.value == checkedId }?.key
+                ?: Notifier.DEFAULT_INTERVAL
+            Notifier.setInterval(this, minutes)
+        }
+
         notifSwitch = findViewById(R.id.notif_switch)
         notifSwitch.isChecked = Notifier.isEnabled(this)
         notifSwitch.setOnCheckedChangeListener { _, checked ->
