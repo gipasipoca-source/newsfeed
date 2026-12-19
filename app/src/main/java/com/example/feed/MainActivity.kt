@@ -80,14 +80,22 @@ class MainActivity : AppCompatActivity() {
         swipe.setColorSchemeColors(ContextCompat.getColor(this, R.color.app_accent))
         swipe.setOnRefreshListener { loadFeeds() }
 
-        val search = findViewById<EditText>(R.id.search)
         val list = findViewById<ListView>(R.id.list)
-        val settingsButton = findViewById<TextView>(R.id.settings_button)
+
+        // Titolo e ricerca sono l'intestazione della lista: scorrono insieme alle notizie.
+        val header = LayoutInflater.from(this).inflate(R.layout.header_main, list, false)
+        list.addHeaderView(header, null, false)
+        val search = header.findViewById<EditText>(R.id.search)
+        val settingsButton = header.findViewById<TextView>(R.id.settings_button)
 
         adapter = NewsAdapter()
         list.adapter = adapter
         list.setOnItemClickListener { _, _, position, _ ->
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(shown[position].link)))
+            // La posizione include l'intestazione, quindi va sottratta.
+            val index = position - list.headerViewsCount
+            if (index in shown.indices) {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(shown[index].link)))
+            }
         }
 
         search.addTextChangedListener(object : TextWatcher {
