@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Viola fisso: l'icona resta viola anche con il tema scuro. -->
+    <color name="ic_launcher_background">#6A35B0</color>
+</resources>
