@@ -87,7 +87,10 @@ object Notifier {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
 
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(item.link))
+        // La notifica apre l'articolo direttamente nell'app.
+        val intent = Intent(context, ArticleActivity::class.java)
+            .putExtra(ArticleActivity.EXTRA_URL, item.link)
+            .putExtra(ArticleActivity.EXTRA_TITLE, item.source)
         val pending = PendingIntent.getActivity(
             context,
             id,

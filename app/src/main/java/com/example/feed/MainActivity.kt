@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
 import androidx.activity.result.contract.ActivityResultContracts
@@ -113,7 +114,11 @@ class MainActivity : AppCompatActivity() {
             // La posizione include l'intestazione, quindi va sottratta.
             val index = position - list.headerViewsCount
             if (index in shown.indices) {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(shown[index].link)))
+                startActivity(
+                    Intent(this, ArticleActivity::class.java)
+                        .putExtra(ArticleActivity.EXTRA_URL, shown[index].link)
+                        .putExtra(ArticleActivity.EXTRA_TITLE, shown[index].source)
+                )
             }
         }
 
@@ -184,9 +189,12 @@ class MainActivity : AppCompatActivity() {
             }
             // Meteo della posizione del telefono; se non disponibile, Cremona.
             val location = lastKnownLocation()
+            // Nome della località: dalla posizione del telefono, o Cremona se non c'è.
+            val place = if (location == null) "Cremona" else cityName(location)
             val weather = fetchWeather(location?.latitude ?: 45.13, location?.longitude ?: 10.02)
+            val label = listOfNotNull(place, weather).joinToString("  ")
             runOnUiThread {
-                weather?.let { weatherView.text = it }
+                if (label.isNotEmpty()) weatherView.text = label
                 items.clear()
                 // Prima le notizie con foto: sortedByDescending è stabile, quindi l'ordine interno resta.
                 items += result.sortedByDescending { it.imageUrl.isNotEmpty() }
@@ -324,6 +332,17 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }.start()
+    }
+
+    /** Nome del comune dalle coordinate (Geocoder di Android). Null se non disponibile. */
+    @Suppress("DEPRECATION")
+    private fun cityName(location: Location): String? = try {
+        Geocoder(this, Locale.ITALIAN)
+            .getFromLocation(location.latitude, location.longitude, 1)
+            ?.firstOrNull()
+            ?.let { it.locality ?: it.subAdminArea ?: it.adminArea }
+    } catch (e: Exception) {
+        null
     }
 
     private fun formatDate(raw: String): String {
