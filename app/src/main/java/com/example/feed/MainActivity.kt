@@ -43,6 +43,7 @@ private val CATEGORIES = listOf(
 )
 /** Numero massimo di notizie salvate per l'uso offline. */
 private const val CACHE_SIZE = 200
+private const val KEY_CATEGORY = "selected_category"
 
 class MainActivity : AppCompatActivity() {
 
@@ -70,6 +71,8 @@ class MainActivity : AppCompatActivity() {
         ThemeSettings.apply(this)
         appliedTheme = ThemeSettings.get(this)
         super.onCreate(savedInstanceState)
+        // Dopo un cambio tema la schermata viene ricreata: ripristina la sezione scelta.
+        savedInstanceState?.getString(KEY_CATEGORY)?.let { selectedCategory = it }
         setContentView(R.layout.activity_main)
 
         swipe = findViewById(R.id.swipe)
@@ -134,6 +137,10 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
+        // Mostra subito le notizie salvate, così la lista non resta vuota mentre si ricarica.
+        items += loadCache().sortedByDescending { it.imageUrl.isNotEmpty() }
+        applyFilter(currentQuery)
+
         if (!hasLocationPermission()) {
             locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
@@ -160,6 +167,11 @@ class MainActivity : AppCompatActivity() {
                 null
             }
         }.maxByOrNull { it.time }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_CATEGORY, selectedCategory)
     }
 
     override fun onResume() {
