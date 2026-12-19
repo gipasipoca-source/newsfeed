@@ -1,0 +1,90 @@
+package com.example.feed
+
+import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
+
+/** Gestisce le notifiche delle notizie importanti: attivazione, pianificazione e invio. */
+object Notifier {
+
+    const val CHANNEL_ID = "news"
+    const val WORK_NAME = "news_check"
+
+    private const val PREFS = "settings"
+    private const val KEY_ENABLED = "notifications"
+    private const val KEY_SEEN = "seen_links"
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
+
+    fun enable(context: Context) {
+        prefs(context).edit().putBoolean(KEY_ENABLED, true).apply()
+        ensureChannel(context)
+        val request = PeriodicWorkRequestBuilder<NewsWorker>(30, TimeUnit.MINUTES)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(context)
+            .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+    }
+
+    fun disable(context: Context) {
+        prefs(context).edit().putBoolean(KEY_ENABLED, false).apply()
+        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+    }
+
+    fun ensureChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Notizie importanti",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
+    fun seenLinks(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_SEEN, emptySet()) ?: emptySet()
+
+    fun saveSeen(context: Context, links: Set<String>) {
+        prefs(context).edit().putStringSet(KEY_SEEN, links).apply()
+    }
+
+    @SuppressLint("MissingPermission")
+    fun notify(context: Context, item: NewsItem, id: Int) {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(item.link))
+        val pending = PendingIntent.getActivity(
+            context,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(item.source.ifEmpty { "Notizie" })
+            .setContentText(item.title)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(item.title))
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(id, notification)
+    }
+}
