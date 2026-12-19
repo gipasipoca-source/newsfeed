@@ -2,17 +2,34 @@ package com.example.feed
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Xml
-import android.widget.ArrayAdapter
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.ImageView
 import android.widget.ListView
+import android.widget.TextView
 import android.widget.Toast
 import org.xmlpull.v1.XmlPullParser
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Locale
 
-data class NewsItem(val title: String, val link: String)
+data class NewsItem(
+    val title: String,
+    val link: String,
+    val source: String,
+    val imageUrl: String,
+    val published: String
+)
 
 class MainActivity : Activity() {
 
@@ -25,18 +42,19 @@ class MainActivity : Activity() {
     )
 
     private val items = mutableListOf<NewsItem>()
-    private lateinit var adapter: ArrayAdapter<String>
+    private lateinit var adapter: NewsAdapter
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val imageCache = HashMap<String, Bitmap>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         val list = findViewById<ListView>(R.id.list)
-        adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, ArrayList<String>())
+        adapter = NewsAdapter()
         list.adapter = adapter
         list.setOnItemClickListener { _, _, position, _ ->
-            val item = items.getOrNull(position) ?: return@setOnItemClickListener
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link)))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(items[position].link)))
         }
 
         loadFeeds()
@@ -55,8 +73,6 @@ class MainActivity : Activity() {
             runOnUiThread {
                 items.clear()
                 items += result
-                adapter.clear()
-                adapter.addAll(result.map { it.title })
                 adapter.notifyDataSetChanged()
                 if (result.isEmpty()) {
                     Toast.makeText(this, "Nessuna notizia caricata", Toast.LENGTH_LONG).show()
@@ -76,36 +92,66 @@ class MainActivity : Activity() {
                 parser.setInput(stream, null)
 
                 val out = mutableListOf<NewsItem>()
+                var feedTitle = ""
                 var inItem = false
-                var currentTag = ""
+                var tag = ""
                 var title = ""
                 var link = ""
+                var image = ""
+                var published = ""
 
                 var event = parser.eventType
                 while (event != XmlPullParser.END_DOCUMENT) {
                     when (event) {
                         XmlPullParser.START_TAG -> {
-                            currentTag = parser.name
-                            if (currentTag == "item" || currentTag == "entry") {
-                                inItem = true
-                                title = ""
-                                link = ""
-                            }
-                            // Atom usa <link href="..."/>
-                            if (inItem && currentTag == "link" && link.isEmpty()) {
-                                parser.getAttributeValue(null, "href")?.let { link = it }
+                            tag = parser.name
+                            when {
+                                tag == "item" || tag == "entry" -> {
+                                    inItem = true
+                                    title = ""
+                                    link = ""
+                                    image = ""
+                                    published = ""
+                                }
+                                // Atom usa <link href="..."/>
+                                inItem && tag == "link" && link.isEmpty() ->
+                                    parser.getAttributeValue(null, "href")?.let { link = it }
+                                // Immagini: media:content, media:thumbnail o enclosure
+                                inItem && image.isEmpty() &&
+                                    (tag == "media:content" || tag == "media:thumbnail" || tag == "enclosure") -> {
+                                    val type = parser.getAttributeValue(null, "type") ?: ""
+                                    val url = parser.getAttributeValue(null, "url") ?: ""
+                                    if (url.isNotEmpty() && (type.isEmpty() || type.startsWith("image"))) {
+                                        image = url
+                                    }
+                                }
                             }
                         }
-                        XmlPullParser.TEXT -> if (inItem) {
-                            when (currentTag) {
-                                "title" -> title += parser.text
-                                "link" -> link += parser.text
+                        XmlPullParser.TEXT -> {
+                            val text = parser.text ?: ""
+                            if (inItem) {
+                                when (tag) {
+                                    "title" -> title += text
+                                    "link" -> link += text
+                                    "pubDate", "published", "updated" -> published += text
+                                }
+                            } else if (tag == "title" && feedTitle.isEmpty()) {
+                                // Il primo titolo fuori dagli item è il nome della testata.
+                                feedTitle += text
                             }
                         }
                         XmlPullParser.END_TAG -> {
                             if (parser.name == "item" || parser.name == "entry") {
                                 if (title.isNotBlank() && link.isNotBlank()) {
-                                    out.add(NewsItem(title.trim(), link.trim()))
+                                    out.add(
+                                        NewsItem(
+                                            title = title.trim(),
+                                            link = link.trim(),
+                                            source = feedTitle.trim(),
+                                            imageUrl = image.trim(),
+                                            published = published.trim()
+                                        )
+                                    )
                                 }
                                 inItem = false
                             }
@@ -117,6 +163,69 @@ class MainActivity : Activity() {
             }
         } finally {
             connection.disconnect()
+        }
+    }
+
+    private fun loadImage(url: String, view: ImageView) {
+        imageCache[url]?.let {
+            view.setImageBitmap(it)
+            return
+        }
+        Thread {
+            val bitmap: Bitmap? = try {
+                val connection = URL(url).openConnection() as HttpURLConnection
+                connection.connectTimeout = 10_000
+                connection.readTimeout = 10_000
+                connection.inputStream.use { BitmapFactory.decodeStream(it) }
+            } catch (e: Exception) {
+                null
+            }
+            if (bitmap != null) {
+                mainHandler.post {
+                    imageCache[url] = bitmap
+                    // La vista può essere stata riciclata per un'altra notizia.
+                    if (view.tag == url) view.setImageBitmap(bitmap)
+                }
+            }
+        }.start()
+    }
+
+    private fun formatDate(raw: String): String {
+        if (raw.isEmpty()) return ""
+        return try {
+            val parsed = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH).parse(raw)
+            SimpleDateFormat("dd MMM · HH:mm", Locale.ITALIAN).format(parsed!!)
+        } catch (e: Exception) {
+            raw.take(16)
+        }
+    }
+
+    private inner class NewsAdapter : BaseAdapter() {
+        override fun getCount(): Int = items.size
+
+        override fun getItem(position: Int): Any = items[position]
+
+        override fun getItemId(position: Int): Long = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            val view = convertView
+                ?: LayoutInflater.from(this@MainActivity).inflate(R.layout.item_news, parent, false)
+            val item = items[position]
+
+            view.findViewById<TextView>(R.id.title).text = item.title
+            view.findViewById<TextView>(R.id.source).text = item.source
+            view.findViewById<TextView>(R.id.time).text = formatDate(item.published)
+
+            val image = view.findViewById<ImageView>(R.id.image)
+            image.tag = item.imageUrl
+            image.setImageBitmap(null)
+            if (item.imageUrl.isEmpty()) {
+                image.visibility = View.GONE
+            } else {
+                image.visibility = View.VISIBLE
+                loadImage(item.imageUrl, image)
+            }
+            return view
         }
     }
 }
