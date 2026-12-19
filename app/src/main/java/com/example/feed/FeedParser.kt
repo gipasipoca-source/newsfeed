@@ -10,7 +10,8 @@ data class NewsItem(
     val link: String,
     val source: String,
     val imageUrl: String,
-    val published: String
+    val published: String,
+    val category: String = ""
 )
 
 /** Legge i feed RSS/Atom e restituisce le notizie. Usato dall'app e dalle notifiche. */
@@ -33,11 +34,48 @@ object FeedParser {
         "https://www.ign.com/rss/v2/articles/feed",
         "https://hdblog.it/feed",
         "https://www.wired.it/feed/rss",
-        "https://smartworld.it/feed"
+        "https://smartworld.it/feed",
+        "https://www.ilsole24ore.com/rss/italia.xml",
+        "https://tg24.sky.it/rss/tg24.xml",
+        "https://it.motor1.com/rss/news/all",
+        "https://www.quattroruote.it/rss",
+        "https://www.alvolante.it/feed",
+        "https://www.insella.it/feed/",
+        "https://www.cremonaoggi.it/feed/",
+        "https://www.laprovinciacr.it/feed/"
     )
 
     private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) FeedApp/1.2"
     private val imgRegex = Regex("<img[^>]+src=[\"']([^\"']+)[\"']", RegexOption.IGNORE_CASE)
+
+    /** Sezione a cui appartiene ogni fonte, usata dalla barra delle sezioni. */
+    fun categoryOf(url: String): String = when (url) {
+        "https://www.ilpost.it/feed/",
+        "https://www.lastampa.it/rss/copertina.xml",
+        "https://www.liberoquotidiano.it/rss.xml",
+        "https://www.corriere.it/dynamic-feed/rss/section/Politica.xml" -> "Attualità"
+        "https://www.repubblica.it/rss/homepage/rss2.0.xml",
+        "https://www.ilfattoquotidiano.it/feed/" -> "Cronaca"
+        "https://www.corriere.it/dynamic-feed/rss/section/Economia.xml" -> "Economia"
+        "https://www.tuttoandroid.net/feed/",
+        "https://hdblog.it/feed",
+        "https://www.wired.it/feed/rss",
+        "https://smartworld.it/feed" -> "Tecnologia"
+        "https://www.corriere.it/dynamic-feed/rss/section/Sport.xml",
+        "https://www.corrieredellosport.it/rss",
+        "https://www.rainews.it/rss/sport" -> "Sport"
+        "https://multiplayer.it/feed/rss/articoli/",
+        "https://www.ign.com/rss/v2/articles/feed" -> "Gaming"
+        "https://tg24.sky.it/rss/tg24.xml" -> "Attualità"
+        "https://www.ilsole24ore.com/rss/italia.xml" -> "Economia"
+        "https://it.motor1.com/rss/news/all",
+        "https://www.quattroruote.it/rss",
+        "https://www.alvolante.it/feed",
+        "https://www.insella.it/feed/" -> "Auto"
+        "https://www.cremonaoggi.it/feed/",
+        "https://www.laprovinciacr.it/feed/" -> "Cremona"
+        else -> ""
+    }
 
     fun openConnection(url: String): HttpURLConnection {
         val connection = URL(url).openConnection() as HttpURLConnection

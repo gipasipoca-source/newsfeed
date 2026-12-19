@@ -6,7 +6,10 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.graphics.Typeface
 import android.os.Looper
+import android.util.TypedValue
+import android.widget.LinearLayout
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -23,20 +26,35 @@ import androidx.core.content.ContextCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import java.text.SimpleDateFormat
 import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
+
+private const val ALL_CATEGORY = "Tutti"
+private val CATEGORIES = listOf(
+    ALL_CATEGORY, "Attualità", "Cronaca", "Economia", "Tecnologia", "Sport", "Auto", "Gaming", "Cremona"
+)
+/** Numero massimo di notizie salvate per l'uso offline. */
+private const val CACHE_SIZE = 200
 
 class MainActivity : AppCompatActivity() {
 
     private val items = mutableListOf<NewsItem>()   // tutte le notizie caricate
     private val shown = mutableListOf<NewsItem>()   // notizie filtrate dalla ricerca
     private var currentQuery = ""
+    private var selectedCategory = ALL_CATEGORY
+    private lateinit var categoriesRow: LinearLayout
     private lateinit var adapter: NewsAdapter
     private lateinit var swipe: SwipeRefreshLayout
     private val mainHandler = Handler(Looper.getMainLooper())
     private val imageCache = HashMap<String, Bitmap>()
+    private lateinit var weatherView: TextView
+    private var appliedTheme = -1
+    private val cachePrefs by lazy { getSharedPreferences("cache", MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Il tema va impostato prima di creare la vista.
         ThemeSettings.apply(this)
+        appliedTheme = ThemeSettings.get(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -51,6 +69,28 @@ class MainActivity : AppCompatActivity() {
         list.addHeaderView(header, null, false)
         val search = header.findViewById<EditText>(R.id.search)
         val settingsButton = header.findViewById<TextView>(R.id.settings_button)
+        weatherView = header.findViewById(R.id.weather)
+
+        // Barra delle sezioni: una pillola per ogni categoria.
+        categoriesRow = header.findViewById(R.id.categories)
+        val density = resources.displayMetrics.density
+        CATEGORIES.forEach { name ->
+            val chip = TextView(this).apply {
+                text = name
+                textSize = 15f
+                tag = name
+                val horizontal = (16 * density).toInt()
+                val vertical = (10 * density).toInt()
+                setPadding(horizontal, vertical, horizontal, vertical)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = (8 * density).toInt() }
+                setOnClickListener { selectCategory(name) }
+            }
+            categoriesRow.addView(chip)
+        }
+        updateChips()
 
         adapter = NewsAdapter()
         list.adapter = adapter
@@ -77,39 +117,149 @@ class MainActivity : AppCompatActivity() {
         loadFeeds()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Se il tema è cambiato nelle impostazioni, ricrea la schermata con i nuovi colori.
+        if (ThemeSettings.get(this) != appliedTheme) recreate()
+    }
+
     private fun loadFeeds() {
         swipe.isRefreshing = true
         Thread {
-            val result = mutableListOf<NewsItem>()
+            val fresh = mutableListOf<NewsItem>()
             for (feed in FeedParser.feeds) {
                 try {
-                    result += FeedParser.fetchFeed(feed)
+                    fresh += FeedParser.fetchFeed(feed).map { it.copy(category = FeedParser.categoryOf(feed)) }
                 } catch (e: Exception) {
                     // Un feed che non risponde non blocca gli altri.
                 }
             }
+            val online = fresh.isNotEmpty()
+            // Con la connessione mostra le notizie appena scaricate e aggiorna la cache; senza, usa la cache.
+            val result: List<NewsItem> = if (online) {
+                saveCache(fresh)
+                fresh
+            } else {
+                loadCache()
+            }
+            val weather = fetchWeather()
             runOnUiThread {
+                weather?.let { weatherView.text = it }
                 items.clear()
                 // Prima le notizie con foto: sortedByDescending è stabile, quindi l'ordine interno resta.
                 items += result.sortedByDescending { it.imageUrl.isNotEmpty() }
                 applyFilter(currentQuery)
                 swipe.isRefreshing = false
-                if (result.isEmpty()) {
-                    Toast.makeText(this, "Nessuna notizia caricata", Toast.LENGTH_LONG).show()
+                when {
+                    result.isEmpty() -> Toast.makeText(this, "Nessuna notizia caricata", Toast.LENGTH_LONG).show()
+                    !online -> Toast.makeText(
+                        this, "Nessuna connessione: mostro le notizie salvate", Toast.LENGTH_LONG
+                    ).show()
+                    else -> Unit
                 }
             }
         }.start()
+    }
+
+    /** Unisce le notizie appena scaricate alla cache e la salva, così restano disponibili offline. */
+    private fun saveCache(fresh: List<NewsItem>) {
+        val merged = (fresh + loadCache()).distinctBy { it.link }.take(CACHE_SIZE)
+        val array = JSONArray()
+        merged.forEach { item ->
+            array.put(
+                JSONObject()
+                    .put("title", item.title)
+                    .put("link", item.link)
+                    .put("source", item.source)
+                    .put("imageUrl", item.imageUrl)
+                    .put("published", item.published)
+                    .put("category", item.category)
+            )
+        }
+        cachePrefs.edit().putString("items", array.toString()).apply()
+    }
+
+    private fun loadCache(): List<NewsItem> {
+        val raw = cachePrefs.getString("items", null) ?: return emptyList()
+        return try {
+            val array = JSONArray(raw)
+            (0 until array.length()).map { i ->
+                val o = array.getJSONObject(i)
+                NewsItem(
+                    title = o.getString("title"),
+                    link = o.getString("link"),
+                    source = o.getString("source"),
+                    imageUrl = o.getString("imageUrl"),
+                    published = o.getString("published"),
+                    category = o.getString("category")
+                )
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
+     * Meteo attuale per Cremona con Open-Meteo (gratuito, senza chiave).
+     * Restituisce null se non c'è connessione.
+     */
+    private fun fetchWeather(): String? = try {
+        val url = "https://api.open-meteo.com/v1/forecast" +
+            "?latitude=45.13&longitude=10.02&current=temperature_2m,weather_code"
+        val body = FeedParser.openConnection(url).inputStream.bufferedReader().use { it.readText() }
+        val current = JSONObject(body).getJSONObject("current")
+        val temp = Math.round(current.getDouble("temperature_2m"))
+        "${weatherIcon(current.getInt("weather_code"))} ${temp}°"
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun weatherIcon(code: Int): String = when (code) {
+        0 -> "☀️"
+        1, 2 -> "⛅"
+        3 -> "☁️"
+        45, 48 -> "🌫️"
+        in 51..67, in 80..82 -> "🌧️"
+        in 71..77, 85, 86 -> "❄️"
+        in 95..99 -> "⛈️"
+        else -> "🌡️"
     }
 
     private fun applyFilter(query: String) {
         currentQuery = query.trim()
         shown.clear()
         shown += items.filter {
-            currentQuery.isEmpty() ||
-                it.title.contains(currentQuery, ignoreCase = true) ||
-                it.source.contains(currentQuery, ignoreCase = true)
+            (selectedCategory == ALL_CATEGORY || it.category == selectedCategory) &&
+                (currentQuery.isEmpty() ||
+                    it.title.contains(currentQuery, ignoreCase = true) ||
+                    it.source.contains(currentQuery, ignoreCase = true))
         }
         adapter.notifyDataSetChanged()
+    }
+
+    private fun selectCategory(name: String) {
+        selectedCategory = name
+        updateChips()
+        applyFilter(currentQuery)
+    }
+
+    /** Evidenzia la sezione scelta: sfondo a pillola e testo in grassetto. */
+    private fun updateChips() {
+        val textPrimary = themeColor(R.attr.app_text)
+        val textMuted = themeColor(R.attr.app_muted)
+        for (i in 0 until categoriesRow.childCount) {
+            val chip = categoriesRow.getChildAt(i) as TextView
+            val selected = chip.tag == selectedCategory
+            chip.setBackgroundResource(if (selected) R.drawable.chip_selected else 0)
+            chip.setTextColor(if (selected) textPrimary else textMuted)
+            chip.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+        }
+    }
+
+    private fun themeColor(attr: Int): Int {
+        val value = TypedValue()
+        theme.resolveAttribute(attr, value, true)
+        return value.data
     }
 
     private fun loadImage(url: String, view: ImageView) {

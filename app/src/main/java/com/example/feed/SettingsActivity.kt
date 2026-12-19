@@ -47,8 +47,8 @@ class SettingsActivity : AppCompatActivity() {
             val choice = idByChoice.entries.firstOrNull { it.value == checkedId }?.key
                 ?: ThemeSettings.CHOICE_AUTO
             ThemeSettings.set(this, choice)
-            // Cambiando il tema l'activity viene ricreata con i nuovi colori.
-            ThemeSettings.apply(this)
+            // Ricrea la schermata: onCreate applica il nuovo tema (anche AMOLED, che non cambia la modalità notte).
+            recreate()
         }
 
         val intervalGroup = findViewById<RadioGroup>(R.id.interval_group)
