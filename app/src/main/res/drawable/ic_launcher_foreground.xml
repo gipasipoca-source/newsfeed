@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Palazzo: tetto e corpo bianchi -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,26 H74 V31 H34 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,31 H70 V78 H38 Z" />
+
+    <!-- Finestre e portone in colore di sfondo, così risultano traforate -->
+    <path
+        android:fillColor="#6A35B0"
+        android:pathData="M42,36 h8 v6 h-8 Z M58,36 h8 v6 h-8 Z M42,46 h8 v6 h-8 Z M58,46 h8 v6 h-8 Z M42,56 h8 v6 h-8 Z M58,56 h8 v6 h-8 Z M50,66 h8 v12 h-8 Z" />
+</vector>
