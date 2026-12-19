@@ -16,7 +16,7 @@ import android.os.Handler
 import android.graphics.Typeface
 import android.os.Looper
 import android.util.TypedValue
-import android.widget.GridLayout
+import android.widget.LinearLayout
 import android.view.Gravity
 import android.text.Editable
 import android.text.TextWatcher
@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
     private val shown = mutableListOf<NewsItem>()   // notizie filtrate dalla ricerca
     private var currentQuery = ""
     private var selectedCategory = ALL_CATEGORY
-    private lateinit var categoriesRow: GridLayout
+    private lateinit var categoriesRow: LinearLayout
     private lateinit var adapter: NewsAdapter
     private lateinit var swipe: SwipeRefreshLayout
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -97,7 +97,7 @@ class MainActivity : AppCompatActivity() {
         weatherView = header.findViewById(R.id.weather)
 
         // Barra delle sezioni: una pillola per ogni categoria.
-        categoriesRow = header.findViewById(R.id.categories)
+        categoriesRow = findViewById(R.id.categories)
         val density = resources.displayMetrics.density
         // Tutti più le sezioni attive scelte nelle Impostazioni.
         (listOf(ALL_CATEGORY) + Sections.enabled(this)).forEach { name ->
@@ -341,6 +341,20 @@ class MainActivity : AppCompatActivity() {
             chip.setTextColor(if (selected) textPrimary else textMuted)
             chip.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
+    }
+
+    /** Icona di ogni sezione nella barra in basso. */
+    private fun iconOf(name: String): String = when (name) {
+        ALL_CATEGORY -> "📋"
+        "Attualità" -> "📰"
+        "Cronaca" -> "🚨"
+        "Economia" -> "📈"
+        "Tecnologia" -> "💻"
+        "Sport" -> "⚽"
+        "Auto" -> "🚗"
+        "Gaming" -> "🎮"
+        "Cremona" -> "📍"
+        else -> "•"
     }
 
     private fun themeColor(attr: Int): Int {
