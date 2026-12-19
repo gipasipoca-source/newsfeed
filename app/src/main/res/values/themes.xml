@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Feed" parent="Theme.AppCompat.DayNight.NoActionBar" />
+    <style name="Theme.Feed" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- La barra di stato prende il colore dello sfondo dell'app. -->
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>
