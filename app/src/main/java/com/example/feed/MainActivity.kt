@@ -89,15 +89,15 @@ class MainActivity : AppCompatActivity() {
         CATEGORIES.forEach { name ->
             val chip = TextView(this).apply {
                 text = name
-                textSize = 15f
+                textSize = 14f
                 tag = name
-                val horizontal = (16 * density).toInt()
-                val vertical = (10 * density).toInt()
+                val horizontal = (12 * density).toInt()
+                val vertical = (8 * density).toInt()
                 setPadding(horizontal, vertical, horizontal, vertical)
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = (8 * density).toInt() }
+                ).apply { marginEnd = (6 * density).toInt() }
                 setOnClickListener { selectCategory(name) }
             }
             categoriesRow.addView(chip)
