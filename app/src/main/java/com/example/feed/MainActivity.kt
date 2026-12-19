@@ -56,6 +56,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var swipe: SwipeRefreshLayout
     private val mainHandler = Handler(Looper.getMainLooper())
     private val imageCache = HashMap<String, Bitmap>()
+
+    companion object {
+        // Tiene notizie e meteo tra una ricreazione e l'altra (cambio tema, rotazione),
+        // così non spariscono mentre l'app ricarica.
+        private var lastItems: List<NewsItem> = emptyList()
+        private var lastWeather: String? = null
+    }
     private lateinit var weatherView: TextView
     private var appliedTheme = -1
     private val cachePrefs by lazy { getSharedPreferences("cache", MODE_PRIVATE) }
@@ -141,6 +148,13 @@ class MainActivity : AppCompatActivity() {
         items += loadCache().sortedByDescending { it.imageUrl.isNotEmpty() }
         applyFilter(currentQuery)
 
+        // Mostra subito le notizie già caricate, poi aggiorna in background.
+        if (lastItems.isNotEmpty()) {
+            items += lastItems
+            applyFilter(currentQuery)
+        }
+        lastWeather?.let { weatherView.text = it }
+
         if (!hasLocationPermission()) {
             locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
@@ -206,11 +220,15 @@ class MainActivity : AppCompatActivity() {
             val weather = fetchWeather(location?.latitude ?: 45.13, location?.longitude ?: 10.02)
             val label = listOfNotNull(place, weather).joinToString("  ")
             runOnUiThread {
-                if (label.isNotEmpty()) weatherView.text = label
+                if (label.isNotEmpty()) {
+                    weatherView.text = label
+                    lastWeather = label
+                }
                 items.clear()
                 // Prima le notizie con foto: sortedByDescending è stabile, quindi l'ordine interno resta.
                 items += result.sortedByDescending { it.imageUrl.isNotEmpty() }
                 applyFilter(currentQuery)
+                lastItems = items.toList()
                 swipe.isRefreshing = false
                 when {
                     result.isEmpty() -> Toast.makeText(this, "Nessuna notizia caricata", Toast.LENGTH_LONG).show()
