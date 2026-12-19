@@ -36,7 +36,8 @@ class SettingsActivity : AppCompatActivity() {
         val idByChoice = mapOf(
             ThemeSettings.CHOICE_LIGHT to R.id.radio_light,
             ThemeSettings.CHOICE_DARK to R.id.radio_dark,
-            ThemeSettings.CHOICE_AUTO to R.id.radio_auto
+            ThemeSettings.CHOICE_AUTO to R.id.radio_auto,
+            ThemeSettings.CHOICE_AMOLED to R.id.radio_amoled
         )
 
         // Imposta la scelta attuale prima di collegare il listener.

@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:background="@color/app_bg">
+    android:background="?attr/app_bg">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -33,7 +33,7 @@
                     android:layout_height="wrap_content"
                     android:padding="12dp"
                     android:text="‹"
-                    android:textColor="@color/app_text"
+                    android:textColor="?attr/app_text"
                     android:textSize="32sp" />
 
                 <TextView
@@ -41,7 +41,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Impostazioni"
-                    android:textColor="@color/app_text"
+                    android:textColor="?attr/app_text"
                     android:textSize="30sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -65,7 +65,7 @@
                     android:paddingTop="16dp"
                     android:paddingBottom="8dp"
                     android:text="Tema"
-                    android:textColor="@color/app_muted"
+                    android:textColor="?attr/app_muted"
                     android:textSize="14sp" />
 
                 <RadioGroup
@@ -78,33 +78,43 @@
                         android:id="@+id/radio_light"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:buttonTint="@color/app_accent"
+                        android:buttonTint="?attr/app_accent"
                         android:minHeight="56dp"
                         android:paddingStart="12dp"
                         android:text="Chiaro"
-                        android:textColor="@color/app_text"
+                        android:textColor="?attr/app_text"
                         android:textSize="17sp" />
 
                     <RadioButton
                         android:id="@+id/radio_dark"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:buttonTint="@color/app_accent"
+                        android:buttonTint="?attr/app_accent"
                         android:minHeight="56dp"
                         android:paddingStart="12dp"
                         android:text="Scuro"
-                        android:textColor="@color/app_text"
+                        android:textColor="?attr/app_text"
                         android:textSize="17sp" />
 
                     <RadioButton
                         android:id="@+id/radio_auto"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:buttonTint="@color/app_accent"
+                        android:buttonTint="?attr/app_accent"
                         android:minHeight="56dp"
                         android:paddingStart="12dp"
                         android:text="Automatico (segue il sistema)"
-                        android:textColor="@color/app_text"
+                        android:textColor="?attr/app_text"
+                        android:textSize="17sp" />
+                <RadioButton
+                        android:id="@+id/radio_amoled"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="?attr/app_accent"
+                        android:minHeight="56dp"
+                        android:paddingStart="12dp"
+                        android:text="AMOLED (nero puro)"
+                        android:textColor="?attr/app_text"
                         android:textSize="17sp" />
                 </RadioGroup>
             </LinearLayout>
@@ -134,14 +144,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Notifiche"
-                        android:textColor="@color/app_text"
+                        android:textColor="?attr/app_text"
                         android:textSize="17sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Le notizie più importanti, controllate ogni 30 minuti"
-                        android:textColor="@color/app_muted"
+                        android:textColor="?attr/app_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -170,7 +180,7 @@
                     android:paddingTop="16dp"
                     android:paddingBottom="8dp"
                     android:text="Ogni quanto ricevere le notifiche"
-                    android:textColor="@color/app_muted"
+                    android:textColor="?attr/app_muted"
                     android:textSize="14sp" />
 
                 <RadioGroup
@@ -183,44 +193,44 @@
                         android:id="@+id/radio_15"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:buttonTint="@color/app_accent"
+                        android:buttonTint="?attr/app_accent"
                         android:minHeight="56dp"
                         android:paddingStart="12dp"
                         android:text="Ogni 15 minuti"
-                        android:textColor="@color/app_text"
+                        android:textColor="?attr/app_text"
                         android:textSize="17sp" />
 
                     <RadioButton
                         android:id="@+id/radio_30"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:buttonTint="@color/app_accent"
+                        android:buttonTint="?attr/app_accent"
                         android:minHeight="56dp"
                         android:paddingStart="12dp"
                         android:text="Ogni 30 minuti"
-                        android:textColor="@color/app_text"
+                        android:textColor="?attr/app_text"
                         android:textSize="17sp" />
 
                     <RadioButton
                         android:id="@+id/radio_60"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:buttonTint="@color/app_accent"
+                        android:buttonTint="?attr/app_accent"
                         android:minHeight="56dp"
                         android:paddingStart="12dp"
                         android:text="Ogni ora"
-                        android:textColor="@color/app_text"
+                        android:textColor="?attr/app_text"
                         android:textSize="17sp" />
 
                     <RadioButton
                         android:id="@+id/radio_120"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:buttonTint="@color/app_accent"
+                        android:buttonTint="?attr/app_accent"
                         android:minHeight="56dp"
                         android:paddingStart="12dp"
                         android:text="Ogni 2 ore"
-                        android:textColor="@color/app_text"
+                        android:textColor="?attr/app_text"
                         android:textSize="17sp" />
                 </RadioGroup>
             </LinearLayout>

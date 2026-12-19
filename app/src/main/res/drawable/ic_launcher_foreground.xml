@@ -5,43 +5,43 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Foglio del giornale, bianco con angoli arrotondati -->
+    <!-- Foglio del giornale, più piccolo e centrato -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M33,26 H75 A5,5 0 0 1 80,31 V77 A5,5 0 0 1 75,82 H33 A5,5 0 0 1 28,77 V31 A5,5 0 0 1 33,26 Z" />
+        android:pathData="M36.15,30.2 H74.75 A4.25,4.25 0 0 1 79,34.45 V73.55 A4.25,4.25 0 0 1 74.75,77.8 H36.15 A4.25,4.25 0 0 1 31.9,73.55 V34.45 A4.25,4.25 0 0 1 36.15,30.2 Z" />
 
     <!-- Testata in alto -->
     <path
         android:fillColor="#6A35B0"
-        android:pathData="M34,32 H74 V39 H34 Z" />
+        android:pathData="M37,35.3 H73.9 V41.25 H37 Z" />
 
     <!-- Fotografia -->
     <path
         android:fillColor="#C9A6FF"
-        android:pathData="M34,44 H49 V58 H34 Z" />
+        android:pathData="M37,45.5 H49.75 V57.4 H37 Z" />
 
     <!-- Colonna di testo accanto alla foto -->
     <path
         android:fillColor="#6A35B0"
-        android:pathData="M53,44 H74 V46.5 H53 Z" />
+        android:pathData="M53.85,45.5 H73.9 V47.6 H53.85 Z" />
     <path
         android:fillColor="#6A35B0"
-        android:pathData="M53,49 H74 V51.5 H53 Z" />
+        android:pathData="M53.85,49.75 H73.9 V51.9 H53.85 Z" />
     <path
         android:fillColor="#6A35B0"
-        android:pathData="M53,54 H70 V56.5 H53 Z" />
+        android:pathData="M53.85,54 H67.6 V56.1 H53.85 Z" />
 
     <!-- Righe di testo a tutta larghezza -->
     <path
         android:fillColor="#6A35B0"
-        android:pathData="M34,62 H74 V64.5 H34 Z" />
+        android:pathData="M37,60.8 H73.9 V62.9 H37 Z" />
     <path
         android:fillColor="#6A35B0"
-        android:pathData="M34,67 H74 V69.5 H34 Z" />
+        android:pathData="M37,65.05 H73.9 V67.2 H37 Z" />
     <path
         android:fillColor="#6A35B0"
-        android:pathData="M34,72 H68 V74.5 H34 Z" />
+        android:pathData="M37,69.3 H65.9 V71.4 H37 Z" />
     <path
         android:fillColor="#6A35B0"
-        android:pathData="M34,77 H60 V79.5 H34 Z" />
+        android:pathData="M37,73.55 H59.1 V75.7 H37 Z" />
 </vector>
