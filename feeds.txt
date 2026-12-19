@@ -1,0 +1,19 @@
+# Fonti RSS da inserire in HomeFeed (una per riga, le righe con # sono commenti)
+# ATTENZIONE: questi link non sono stati verificati dalla sessione, perché la rete
+# non consente di raggiungere questi siti. Prima di aggiungerli, aprili nel browser
+# e controlla che rispondano con un feed XML.
+
+# Attualità
+https://www.ansa.it/sito/ansait_rss.xml
+https://www.ilpost.it/feed/
+https://www.repubblica.it/rss/homepage/rss2.0.xml
+https://xml2.corriereobjects.it/rss/homepage.xml
+
+# Economia
+https://www.ilsole24ore.com/rss/italia.xml
+
+# Tecnologia
+https://www.tuttoandroid.net/feed/
+
+# Sport
+https://www.gazzetta.it/rss/home.xml
