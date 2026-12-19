@@ -40,7 +40,6 @@ class MainActivity : AppCompatActivity() {
 
     // Fonti RSS. Aggiungi o rimuovi righe qui.
     private val feeds = listOf(
-        "https://www.ansa.it/sito/ansait_rss.xml",
         "https://www.ilpost.it/feed/",
         "https://www.repubblica.it/rss/homepage/rss2.0.xml",
         "https://www.tuttoandroid.net/feed/",
@@ -126,7 +125,8 @@ class MainActivity : AppCompatActivity() {
             }
             runOnUiThread {
                 items.clear()
-                items += result
+                // Prima le notizie con foto: sortedByDescending è stabile, quindi l'ordine interno resta.
+                items += result.sortedByDescending { it.imageUrl.isNotEmpty() }
                 applyFilter(currentQuery)
                 swipe.isRefreshing = false
                 if (result.isEmpty()) {
