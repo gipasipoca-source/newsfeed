@@ -15,6 +15,9 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /** Gestisce le notifiche delle notizie importanti: attivazione, frequenza, pianificazione e invio. */
@@ -31,6 +34,10 @@ object Notifier {
     private const val KEY_ENABLED = "notifications"
     private const val KEY_INTERVAL = "notification_interval"
     private const val KEY_SEEN = "seen_links"
+    private const val KEY_LAST_CHECK = "last_check"
+
+    /** Id della notifica di prova, separato da quelli delle notizie. */
+    const val TEST_NOTIFICATION_ID = 999
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -80,6 +87,37 @@ object Notifier {
 
     fun saveSeen(context: Context, links: Set<String>) {
         prefs(context).edit().putStringSet(KEY_SEEN, links).apply()
+    }
+
+    /** Salva l'ora dell'ultimo controllo periodico, in millisecondi. */
+    fun saveLastCheck(context: Context, millis: Long) {
+        prefs(context).edit().putLong(KEY_LAST_CHECK, millis).apply()
+    }
+
+    /** Ora dell'ultimo controllo in formato leggibile, oppure "mai". */
+    fun lastCheckLabel(context: Context): String {
+        val millis = prefs(context).getLong(KEY_LAST_CHECK, 0L)
+        if (millis == 0L) return "mai"
+        return SimpleDateFormat("dd MMM · HH:mm", Locale.ITALIAN).format(Date(millis))
+    }
+
+    /** Invia una notifica di prova. Ritorna false se Android blocca le notifiche di Feed. */
+    fun sendTest(context: Context): Boolean {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        ensureChannel(context)
+        notify(
+            context,
+            NewsItem(
+                title = "Le notifiche funzionano",
+                link = "https://github.com/gipasipoca-source/Feed",
+                source = "Feed di prova",
+                imageUrl = "",
+                published = "",
+                category = ""
+            ),
+            TEST_NOTIFICATION_ID
+        )
+        return true
     }
 
     @SuppressLint("MissingPermission")

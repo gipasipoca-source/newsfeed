@@ -34,6 +34,7 @@ class NewsWorker(context: Context, params: WorkerParameters) : Worker(context, p
 
         val updated = (seen.toList() + topStories.map { it.link }).takeLast(MAX_SEEN).toSet()
         Notifier.saveSeen(context, updated)
+        Notifier.saveLastCheck(context, System.currentTimeMillis())
         return Result.success()
     }
 

@@ -269,6 +269,43 @@
                     android:textColor="?attr/app_text"
                     android:textSize="17sp" />
             </LinearLayout>
+
+            <!-- Diagnostica delle notifiche: ultimo controllo e prova. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/card_bg"
+                android:clipToOutline="true"
+                android:orientation="vertical"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    android:id="@+id/last_check"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="8dp"
+                    android:text="Ultimo controllo: mai"
+                    android:textColor="?attr/app_muted"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/test_notif"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:gravity="center_vertical"
+                    android:text="Prova notifica"
+                    android:textColor="?attr/app_accent"
+                    android:textSize="17sp" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

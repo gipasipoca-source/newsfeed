@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.content.Intent
 import android.widget.RadioGroup
+import android.widget.Toast
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -69,6 +70,18 @@ class SettingsActivity : AppCompatActivity() {
         // Sezioni e fonti: si gestiscono nella loro pagina.
         findViewById<TextView>(R.id.open_sources).setOnClickListener {
             startActivity(Intent(this, SourcesActivity::class.java))
+        }
+
+        // Diagnostica: ora dell'ultimo controllo e notifica di prova.
+        findViewById<TextView>(R.id.last_check).text = "Ultimo controllo: " + Notifier.lastCheckLabel(this)
+        findViewById<TextView>(R.id.test_notif).setOnClickListener {
+            if (!Notifier.sendTest(this)) {
+                Toast.makeText(
+                    this,
+                    "Notifiche bloccate per Feed: attivale nelle impostazioni di Android",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         }
 
         notifSwitch = findViewById(R.id.notif_switch)
