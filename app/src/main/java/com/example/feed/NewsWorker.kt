@@ -24,6 +24,8 @@ class NewsWorker(context: Context, params: WorkerParameters) : Worker(context, p
             }
         }
 
+        // Dedup per URL e titolo: la stessa notizia da più fonti genera una sola notifica.
+        val unique = FeedParser.dedupe(topStories)
         // Al primo controllo si registrano le notizie senza notificarle, per non inviarne troppe.
         if (!firstRun) {
             val fresh = unique.filter { it.link !in seen }
@@ -32,8 +34,6 @@ class NewsWorker(context: Context, params: WorkerParameters) : Worker(context, p
             }
         }
 
-        // Dedup per URL e titolo: la stessa notizia da più fonti genera una sola notifica.
-        val unique = FeedParser.dedupe(topStories)
         val updated = (seen.toList() + unique.map { it.link }).takeLast(MAX_SEEN).toSet()
         Notifier.saveSeen(context, updated)
         Notifier.saveLastCheck(context, System.currentTimeMillis())
