@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contenitore della barra delle sezioni: stesso colore dei selettori segmentati. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/app_segmented_bg" />
+    <corners android:radius="100dp" />
+</shape>

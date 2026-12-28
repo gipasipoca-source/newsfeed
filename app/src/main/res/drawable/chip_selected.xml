@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Sezione selezionata: stesso colore del segmento scelto nei selettori delle Impostazioni. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="?attr/app_placeholder" />
-    <corners android:radius="24dp" />
+    <solid android:color="?attr/app_segmented_selected" />
+    <corners android:radius="100dp" />
 </shape>

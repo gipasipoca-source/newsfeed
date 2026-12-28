@@ -30,7 +30,7 @@
         android:layout_marginEnd="16dp"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/card_bg"
+        android:background="@drawable/segmented_bar_bg"
         android:clipToOutline="true"
         android:overScrollMode="never"
         android:padding="6dp"

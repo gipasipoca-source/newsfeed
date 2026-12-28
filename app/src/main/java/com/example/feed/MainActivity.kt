@@ -388,8 +388,8 @@ class MainActivity : AppCompatActivity() {
 
     /** Evidenzia la sezione scelta: sfondo a pillola e testo in grassetto. */
     private fun updateChips() {
-        val textPrimary = themeColor(R.attr.app_text)
-        val textMuted = themeColor(R.attr.app_muted)
+        val textPrimary = themeColor(R.attr.app_segmented_text)
+        val textMuted = themeColor(R.attr.app_segmented_muted)
         for (i in 0 until categoriesRow.childCount) {
             val chip = categoriesRow.getChildAt(i) as TextView
             val name = chip.tag as String
