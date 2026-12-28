@@ -23,8 +23,8 @@
         <item name="app_bg">#000000</item>
         <item name="app_surface">#000000</item>
         <item name="app_placeholder">#17171A</item>
-        <item name="app_segmented_bg">#17171A</item>
-        <item name="app_segmented_selected">#000000</item>
+        <item name="app_segmented_bg">#2A2A2F</item>
+        <item name="app_segmented_selected">#1F1F24</item>
         <item name="app_segmented_text">@color/app_text</item>
         <item name="app_segmented_muted">@color/app_muted</item>
     </style>
@@ -56,8 +56,8 @@
         <item name="app_placeholder">#241E16</item>
         <item name="app_radius">4dp</item>
         <item name="app_border">#3A3226</item>
-        <item name="app_segmented_bg">#241E16</item>
-        <item name="app_segmented_selected">#0D0B08</item>
+        <item name="app_segmented_bg">#2E271D</item>
+        <item name="app_segmented_selected">#1F1A13</item>
         <item name="app_segmented_text">#E8DCC0</item>
         <item name="app_segmented_muted">#A99B7D</item>
         <item name="android:windowLightStatusBar">false</item>
