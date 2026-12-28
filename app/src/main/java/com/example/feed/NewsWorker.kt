@@ -16,9 +16,9 @@ class NewsWorker(context: Context, params: WorkerParameters) : Worker(context, p
 
         // Le prime notizie di ogni testata sono quelle in evidenza.
         val topStories = mutableListOf<NewsItem>()
-        for (feed in Sources.activeFeeds(context)) {
+        for (source in Sources.activeSources(context)) {
             try {
-                topStories += FeedParser.fetchFeed(feed).take(TOP_PER_FEED)
+                topStories += FeedParser.fetchSource(source).take(TOP_PER_FEED)
             } catch (e: Exception) {
                 // Un feed che non risponde non blocca gli altri.
             }
@@ -26,13 +26,15 @@ class NewsWorker(context: Context, params: WorkerParameters) : Worker(context, p
 
         // Al primo controllo si registrano le notizie senza notificarle, per non inviarne troppe.
         if (!firstRun) {
-            val fresh = topStories.filter { it.link !in seen }
+            val fresh = unique.filter { it.link !in seen }
             fresh.take(MAX_PER_RUN).forEachIndexed { index, item ->
                 Notifier.notify(context, item, NOTIFICATION_BASE_ID + index)
             }
         }
 
-        val updated = (seen.toList() + topStories.map { it.link }).takeLast(MAX_SEEN).toSet()
+        // Dedup per URL e titolo: la stessa notizia da più fonti genera una sola notifica.
+        val unique = FeedParser.dedupe(topStories)
+        val updated = (seen.toList() + unique.map { it.link }).takeLast(MAX_SEEN).toSet()
         Notifier.saveSeen(context, updated)
         Notifier.saveLastCheck(context, System.currentTimeMillis())
         return Result.success()

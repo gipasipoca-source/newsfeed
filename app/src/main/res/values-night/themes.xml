@@ -9,6 +9,10 @@
         <item name="app_placeholder">@color/app_placeholder</item>
         <item name="app_radius">@dimen/card_radius</item>
         <item name="app_border">#00000000</item>
+        <item name="app_segmented_bg">#232327</item>
+        <item name="app_segmented_selected">#000000</item>
+        <item name="app_segmented_text">@color/app_text</item>
+        <item name="app_segmented_muted">@color/app_muted</item>
         <!-- La barra di stato prende il colore dello sfondo dell'app. -->
         <item name="android:statusBarColor">?attr/app_bg</item>
         <item name="android:windowLightStatusBar">false</item>

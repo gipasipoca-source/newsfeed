@@ -33,7 +33,7 @@ object Notifier {
     private const val PREFS = "settings"
     private const val KEY_ENABLED = "notifications"
     private const val KEY_INTERVAL = "notification_interval"
-    private const val KEY_SEEN = "seen_links"
+    private fun keySeen(context: Context) = "seen_links_" + Lang.effective(context)
     private const val KEY_LAST_CHECK = "last_check"
 
     /** Id della notifica di prova, separato da quelli delle notizie. */
@@ -75,18 +75,19 @@ object Notifier {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Notizie importanti",
+                Lang.text(context, R.string.notif_channel),
                 NotificationManager.IMPORTANCE_DEFAULT
             )
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
 
+    /** Notizie già notificate o registrate, separate per lingua: cambiare lingua non notifica il passato. */
     fun seenLinks(context: Context): Set<String> =
-        prefs(context).getStringSet(KEY_SEEN, emptySet()) ?: emptySet()
+        prefs(context).getStringSet(keySeen(context), emptySet()) ?: emptySet()
 
     fun saveSeen(context: Context, links: Set<String>) {
-        prefs(context).edit().putStringSet(KEY_SEEN, links).apply()
+        prefs(context).edit().putStringSet(keySeen(context), links).apply()
     }
 
     /** Salva l'ora dell'ultimo controllo periodico, in millisecondi. */
@@ -97,8 +98,9 @@ object Notifier {
     /** Ora dell'ultimo controllo in formato leggibile, oppure "mai". */
     fun lastCheckLabel(context: Context): String {
         val millis = prefs(context).getLong(KEY_LAST_CHECK, 0L)
-        if (millis == 0L) return "mai"
-        return SimpleDateFormat("dd MMM · HH:mm", Locale.ITALIAN).format(Date(millis))
+        if (millis == 0L) return Lang.text(context, R.string.last_check_never)
+        val locale = if (Lang.effective(context) == Lang.IT) Locale.ITALIAN else Locale.ENGLISH
+        return SimpleDateFormat("dd MMM · HH:mm", locale).format(Date(millis))
     }
 
     /** Invia una notifica di prova. Ritorna false se Android blocca le notifiche di Feed. */
@@ -108,9 +110,9 @@ object Notifier {
         notify(
             context,
             NewsItem(
-                title = "Le notifiche funzionano",
+                title = Lang.text(context, R.string.notif_test_title),
                 link = "https://github.com/gipasipoca-source/Feed",
-                source = "Feed di prova",
+                source = Lang.text(context, R.string.notif_test_source),
                 imageUrl = "",
                 published = "",
                 category = ""
@@ -137,7 +139,7 @@ object Notifier {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_newspaper)
-            .setContentTitle(item.source.ifEmpty { "Notizie" })
+            .setContentTitle(item.source.ifEmpty { Lang.text(context, R.string.notif_default_title) })
             .setContentText(item.title)
             .setStyle(NotificationCompat.BigTextStyle().bigText(item.title))
             .setContentIntent(pending)

@@ -9,6 +9,10 @@
         <item name="app_placeholder">@color/app_placeholder</item>
         <item name="app_radius">@dimen/card_radius</item>
         <item name="app_border">#00000000</item>
+        <item name="app_segmented_bg">#E9E9EE</item>
+        <item name="app_segmented_selected">#FFFFFF</item>
+        <item name="app_segmented_text">@color/app_text</item>
+        <item name="app_segmented_muted">@color/app_muted</item>
         <!-- La barra di stato prende il colore dello sfondo dell'app. -->
         <item name="android:statusBarColor">?attr/app_bg</item>
         <item name="android:windowLightStatusBar">true</item>
@@ -19,6 +23,10 @@
         <item name="app_bg">#000000</item>
         <item name="app_surface">#000000</item>
         <item name="app_placeholder">#17171A</item>
+        <item name="app_segmented_bg">#17171A</item>
+        <item name="app_segmented_selected">#000000</item>
+        <item name="app_segmented_text">@color/app_text</item>
+        <item name="app_segmented_muted">@color/app_muted</item>
     </style>
 
     <!-- Tema Newspaper: carta chiara, serif, card squadrate con bordo sottile. -->
@@ -31,6 +39,10 @@
         <item name="app_placeholder">#E4D9BE</item>
         <item name="app_radius">4dp</item>
         <item name="app_border">#D8CCB0</item>
+        <item name="app_segmented_bg">#E4D9BE</item>
+        <item name="app_segmented_selected">#FBF6E9</item>
+        <item name="app_segmented_text">#1A1712</item>
+        <item name="app_segmented_muted">#5C5344</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
@@ -44,6 +56,10 @@
         <item name="app_placeholder">#241E16</item>
         <item name="app_radius">4dp</item>
         <item name="app_border">#3A3226</item>
+        <item name="app_segmented_bg">#241E16</item>
+        <item name="app_segmented_selected">#0D0B08</item>
+        <item name="app_segmented_text">#E8DCC0</item>
+        <item name="app_segmented_muted">#A99B7D</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

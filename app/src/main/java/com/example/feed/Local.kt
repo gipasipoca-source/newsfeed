@@ -13,9 +13,6 @@ object Local {
     /** Chiave stabile della sezione: non cambia mai, anche se cambia la città. */
     const val KEY = "locale"
 
-    /** Etichetta usata quando la città non è nota. */
-    const val UNKNOWN_LABEL = "Vicino a te"
-
     /** Se per la città restano meno di così tante notizie recenti, la ricerca si allarga alla provincia. */
     const val MIN_RECENT = 5
 
@@ -65,11 +62,20 @@ object Local {
         editor.apply()
     }
 
-    /** Etichetta della sezione: la città, oppure "Vicino a te" se non è nota. */
-    fun label(context: Context): String = currentCity(context) ?: UNKNOWN_LABEL
+    /** Etichetta della sezione: la città, oppure "Vicino a te" / "Near you" se non è nota. */
+    fun label(context: Context): String =
+        currentCity(context) ?: Lang.text(context, R.string.local_unknown)
 
-    /** Feed Google News di una ricerca, con la query codificata. */
-    fun feedUrl(query: String): String =
-        "https://news.google.com/rss/search?q=" + URLEncoder.encode(query, "UTF-8") +
-            "&hl=it&gl=IT&ceid=IT:it"
+    /**
+     * Feed Google News di una ricerca nella lingua effettiva, con la query codificata.
+     * In inglese si cercano solo fonti in inglese.
+     */
+    fun feedUrl(context: Context, query: String): String {
+        val encoded = URLEncoder.encode(query, "UTF-8")
+        return if (Lang.effective(context) == Lang.EN) {
+            "https://news.google.com/rss/search?q=$encoded&hl=en-US&gl=US&ceid=US:en"
+        } else {
+            "https://news.google.com/rss/search?q=$encoded&hl=it&gl=IT&ceid=IT:it"
+        }
+    }
 }

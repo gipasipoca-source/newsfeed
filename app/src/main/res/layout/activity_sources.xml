@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:id="@+id/page_title"
-            android:text="Sezioni e fonti"
+            android:text="@string/sources_title"
             android:textColor="?attr/app_text"
             android:textSize="30sp"
             android:textStyle="bold" />

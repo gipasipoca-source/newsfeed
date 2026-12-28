@@ -9,4 +9,8 @@
     <attr name="app_placeholder" format="color" />
     <attr name="app_radius" format="dimension" />
     <attr name="app_border" format="color" />
+    <attr name="app_segmented_bg" format="color" />
+    <attr name="app_segmented_selected" format="color" />
+    <attr name="app_segmented_text" format="color" />
+    <attr name="app_segmented_muted" format="color" />
 </resources>

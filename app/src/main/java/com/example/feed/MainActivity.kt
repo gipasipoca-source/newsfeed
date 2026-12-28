@@ -2,6 +2,7 @@ package com.example.feed
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Geocoder
@@ -45,6 +46,11 @@ private const val KEY_CATEGORY = "selected_category"
 
 class MainActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: Context) {
+        // La lingua effettiva (automatica o scelta) vale per tutta la schermata.
+        super.attachBaseContext(Lang.wrap(newBase))
+    }
+
     private val items = mutableListOf<NewsItem>()   // tutte le notizie caricate
     private val shown = mutableListOf<NewsItem>()   // notizie filtrate dalla ricerca
     private var currentQuery = ""
@@ -60,12 +66,15 @@ class MainActivity : AppCompatActivity() {
         // così non spariscono mentre l'app ricarica.
         private var lastItems: List<NewsItem> = emptyList()
         private var lastWeather: String? = null
+        // Lingua con cui sono state caricate le notizie in memoria: non si mescolano lingue diverse.
+        private var lastItemsLanguage = ""
     }
     private lateinit var weatherView: TextView
     private var appliedTheme = -1
     private var appliedSections: List<String> = emptyList()
     private var appliedSources: List<String> = emptyList()
     private var appliedOverride = ""
+    private var appliedLanguage = ""
     private lateinit var localHint: View
     private val cachePrefs by lazy { getSharedPreferences("cache", MODE_PRIVATE) }
 
@@ -79,6 +88,7 @@ class MainActivity : AppCompatActivity() {
         // Il tema va impostato prima di creare la vista.
         ThemeSettings.apply(this)
         appliedTheme = ThemeSettings.get(this)
+        appliedLanguage = Lang.effective(this)
         appliedSections = Sections.enabled(this)
         appliedSources = Sources.activeFeeds(this)
         appliedOverride = Local.override(this)
@@ -115,7 +125,7 @@ class MainActivity : AppCompatActivity() {
         // Tutti più le sezioni attive scelte nelle Impostazioni.
         (listOf(ALL_CATEGORY) + Sections.enabled(this)).forEach { name ->
             val chip = TextView(this).apply {
-                text = "${iconOf(name)}  ${Sections.labelOf(this@MainActivity, name)}"
+                text = chipLabel(name)
                 textSize = 15f
                 tag = name
                 val horizontal = (14 * density).toInt()
@@ -164,7 +174,7 @@ class MainActivity : AppCompatActivity() {
         applyFilter(currentQuery)
 
         // Mostra subito le notizie già caricate, poi aggiorna in background.
-        if (lastItems.isNotEmpty()) {
+        if (lastItems.isNotEmpty() && lastItemsLanguage == appliedLanguage) {
             items += lastItems
             applyFilter(currentQuery)
         }
@@ -173,6 +183,9 @@ class MainActivity : AppCompatActivity() {
         if (!hasLocationPermission()) {
             locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
+        // Controllo aggiornamenti: se l'ultimo è più vecchio di un'ora, ne parte uno in background.
+        Updates.ensureScheduled(this)
+        Updates.checkIfStale(this)
         loadFeeds()
     }
 
@@ -210,7 +223,8 @@ class MainActivity : AppCompatActivity() {
         if (ThemeSettings.get(this) != appliedTheme ||
             Sections.enabled(this) != appliedSections ||
             Sources.activeFeeds(this) != appliedSources ||
-            Local.override(this) != appliedOverride
+            Local.override(this) != appliedOverride ||
+            Lang.effective(this) != appliedLanguage
         ) {
             recreate()
         }
@@ -220,9 +234,9 @@ class MainActivity : AppCompatActivity() {
         swipe.isRefreshing = true
         Thread {
             val fresh = mutableListOf<NewsItem>()
-            for (feed in Sources.activeFeeds(this)) {
+            for (source in Sources.activeSources(this)) {
                 try {
-                    fresh += FeedParser.fetchFeed(feed).map { it.copy(category = FeedParser.categoryOf(feed)) }
+                    fresh += FeedParser.fetchSource(source)
                 } catch (e: Exception) {
                     // Un feed che non risponde non blocca gli altri.
                 }
@@ -237,11 +251,12 @@ class MainActivity : AppCompatActivity() {
             if (city != null) {
                 fresh += fetchLocal(city, Local.province(this))
             }
-            val online = fresh.isNotEmpty()
+            val merged = FeedParser.dedupe(fresh)
+            val online = merged.isNotEmpty()
             // Con la connessione mostra le notizie appena scaricate e aggiorna la cache; senza, usa la cache.
             val result: List<NewsItem> = if (online) {
-                saveCache(fresh)
-                fresh
+                saveCache(merged)
+                merged
             } else {
                 loadCache()
             }
@@ -262,12 +277,11 @@ class MainActivity : AppCompatActivity() {
                 updateChips()
                 updateLocalHint()
                 lastItems = items.toList()
+                lastItemsLanguage = appliedLanguage
                 swipe.isRefreshing = false
                 when {
-                    result.isEmpty() -> Toast.makeText(this, "Nessuna notizia caricata", Toast.LENGTH_LONG).show()
-                    !online -> Toast.makeText(
-                        this, "Nessuna connessione: mostro le notizie salvate", Toast.LENGTH_LONG
-                    ).show()
+                    result.isEmpty() -> Toast.makeText(this, R.string.toast_no_news, Toast.LENGTH_LONG).show()
+                    !online -> Toast.makeText(this, R.string.toast_offline, Toast.LENGTH_LONG).show()
                     else -> Unit
                 }
             }
@@ -289,11 +303,11 @@ class MainActivity : AppCompatActivity() {
                     .put("category", item.category)
             )
         }
-        cachePrefs.edit().putString("items", array.toString()).apply()
+        cachePrefs.edit().putString(cacheKey(), array.toString()).apply()
     }
 
     private fun loadCache(): List<NewsItem> {
-        val raw = cachePrefs.getString("items", null) ?: return emptyList()
+        val raw = cachePrefs.getString(cacheKey(), null) ?: return emptyList()
         return try {
             val array = JSONArray(raw)
             (0 until array.length()).map { i ->
@@ -380,13 +394,22 @@ class MainActivity : AppCompatActivity() {
             val chip = categoriesRow.getChildAt(i) as TextView
             val name = chip.tag as String
             // L'etichetta della sezione locale è la città, che può cambiare senza riavviare.
-            chip.text = "${iconOf(name)}  ${Sections.labelOf(this, name)}"
+            chip.text = chipLabel(name)
             val selected = name == selectedCategory
             chip.setBackgroundResource(if (selected) R.drawable.chip_selected else 0)
             chip.setTextColor(if (selected) textPrimary else textMuted)
             chip.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
     }
+
+    /** Testo di una pillola: icona, poi nome della sezione nella lingua effettiva. */
+    private fun chipLabel(name: String): String {
+        val label = if (name == ALL_CATEGORY) Lang.text(this, R.string.cat_all) else Sections.labelOf(this, name)
+        return "${iconOf(name)}  $label"
+    }
+
+    /** Chiave della cache per lingua: le notizie in inglese e in italiano non si mescolano. */
+    private fun cacheKey(): String = "items_" + Lang.effective(this)
 
     /** Icona di ogni sezione nella barra in basso. */
     private fun iconOf(name: String): String = when (name) {
@@ -435,7 +458,7 @@ class MainActivity : AppCompatActivity() {
     /** Comune e provincia dalle coordinate (Geocoder di Android). Null se non disponibile. */
     @Suppress("DEPRECATION")
     private fun cityAndProvince(location: Location): Pair<String?, String?>? = try {
-        Geocoder(this, Locale.ITALIAN)
+        Geocoder(this, if (Lang.effective(this) == Lang.IT) Locale.ITALIAN else Locale.ENGLISH)
             .getFromLocation(location.latitude, location.longitude, 1)
             ?.firstOrNull()
             ?.let { address ->
@@ -454,35 +477,25 @@ class MainActivity : AppCompatActivity() {
     private fun fetchLocal(city: String, province: String?): List<NewsItem> {
         val found = mutableListOf<NewsItem>()
         try {
-            found += FeedParser.fetchFeed(Local.feedUrl(city))
+            found += FeedParser.fetchFeed(Local.feedUrl(this, city))
         } catch (e: Exception) {
             // Ricerca della città non riuscita: si prova comunque con la provincia.
         }
         val recent = found.count { Dates.isRecent(it.published, Local.MAX_AGE_DAYS) }
         if (recent < Local.MIN_RECENT && !province.isNullOrBlank() && province != city) {
             try {
-                found += FeedParser.fetchFeed(Local.feedUrl(province))
+                found += FeedParser.fetchFeed(Local.feedUrl(this, province))
             } catch (e: Exception) {
                 // Anche questa ricerca può fallire: restano le notizie già trovate.
             }
         }
-        // Deduplica per link e per titolo simile.
-        val links = mutableSetOf<String>()
-        val titles = mutableSetOf<String>()
-        val result = mutableListOf<NewsItem>()
-        for (item in found) {
-            if (Dates.isTooOld(item.published, Local.MAX_AGE_DAYS)) continue
-            val key = item.title.lowercase(Locale.ITALIAN).replace(Regex("[^\\p{L}\\p{N}]"), "")
-            if (item.link in links || key in titles) continue
-            links += item.link
-            titles += key
-            result += item.copy(category = Local.KEY)
-        }
-        return result
+        // Scarta le notizie troppo vecchie e i doppioni per link o titolo.
+        val fresh = found.filterNot { Dates.isTooOld(it.published, Local.MAX_AGE_DAYS) }
+        return FeedParser.dedupe(fresh).map { it.copy(category = Local.KEY) }
     }
 
     /** Data della card in ora di Roma; vuota se la data non si legge. */
-    private fun formatDate(raw: String): String = Dates.label(raw)
+    private fun formatDate(raw: String): String = Dates.label(this, raw)
 
     private inner class NewsAdapter : BaseAdapter() {
         override fun getCount(): Int = shown.size
@@ -559,17 +572,17 @@ class MainActivity : AppCompatActivity() {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, "${item.title}\n${item.link}")
         }
-        startActivity(Intent.createChooser(send, "Condividi"))
+        startActivity(Intent.createChooser(send, Lang.text(this, R.string.share)))
     }
 
     /** Menu della card: salva, condividi, non mi interessa, nascondi fonte. */
     private fun showItemMenu(anchor: View, item: NewsItem) {
         val popup = PopupMenu(this, anchor)
         val saved = Personal.isFavorite(this, item)
-        popup.menu.add(0, 1, 0, if (saved) "Rimuovi dai salvati" else "Salva")
-        popup.menu.add(0, 2, 1, "Condividi")
-        popup.menu.add(0, 3, 2, "Non mi interessa")
-        popup.menu.add(0, 4, 3, "Nascondi ${item.source}")
+        popup.menu.add(0, 1, 0, Lang.text(this, if (saved) R.string.menu_unsave else R.string.menu_save))
+        popup.menu.add(0, 2, 1, Lang.text(this, R.string.share))
+        popup.menu.add(0, 3, 2, Lang.text(this, R.string.menu_not_interested))
+        popup.menu.add(0, 4, 3, Lang.text(this, R.string.menu_hide_source, item.source))
         popup.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
                 1 -> {

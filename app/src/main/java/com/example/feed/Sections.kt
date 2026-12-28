@@ -9,7 +9,7 @@ import android.content.SharedPreferences
  */
 object Sections {
 
-    /** Tutte le sezioni disponibili. Devono coincidere con i nomi usati in FeedParser.categoryOf. */
+    /** Tutte le sezioni disponibili. Sono nomi interni in italiano: l'etichetta è localizzata da [labelOf]. */
     val ALL = listOf("Attualità", "Cronaca", "Economia", "Tecnologia", "Sport", "Auto", "Gaming", "Cultura", Local.KEY)
 
     private const val PREFS = "settings"
@@ -38,8 +38,21 @@ object Sections {
     }
 
     /** Testo di una sezione nella barra e nella pagina "Sezioni e fonti". */
-    fun labelOf(context: Context, name: String): String =
-        if (name == Local.KEY) Local.label(context) else name
+    fun labelOf(context: Context, name: String): String {
+        if (name == Local.KEY) return Local.label(context)
+        val id = when (name) {
+            "Attualità" -> R.string.cat_top
+            "Cronaca" -> R.string.cat_crime
+            "Economia" -> R.string.cat_business
+            "Tecnologia" -> R.string.cat_tech
+            "Sport" -> R.string.cat_sport
+            "Auto" -> R.string.cat_auto
+            "Gaming" -> R.string.cat_gaming
+            "Cultura" -> R.string.cat_culture
+            else -> null
+        }
+        return id?.let { Lang.text(context, it) } ?: name
+    }
 
     /** Ordine scelto dall'utente; le sezioni nuove finiscono in coda. */
     fun order(context: Context): List<String> {

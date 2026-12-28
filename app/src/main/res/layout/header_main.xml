@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:id="@+id/app_title"
-            android:text="Notizie"
+            android:text="@string/title_news"
             android:textColor="?attr/app_text"
             android:textSize="30sp"
             android:textStyle="bold" />
@@ -52,7 +52,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/search_bg"
-        android:hint="Cerca notizie"
+        android:hint="@string/search_hint"
         android:inputType="text"
         android:maxLines="1"
         android:paddingStart="20dp"
@@ -80,7 +80,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Non riesco a trovare la tua posizione. Attiva la posizione o scrivi la città nelle Impostazioni."
+            android:text="@string/local_hint"
             android:textColor="?attr/app_text"
             android:textSize="15sp" />
 
@@ -95,7 +95,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingEnd="20dp"
-                android:text="Attiva posizione"
+                android:text="@string/local_enable_location"
                 android:textColor="?attr/app_accent"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -104,7 +104,7 @@
                 android:id="@+id/local_open_settings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Scrivi la città"
+                android:text="@string/local_open_settings"
                 android:textColor="?attr/app_accent"
                 android:textSize="15sp"
                 android:textStyle="bold" />

@@ -38,6 +38,42 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Se la pagina non si apre (blocco, paywall, errore di rete), mostra il messaggio e il link originale. -->
+    <LinearLayout
+        android:id="@+id/fallback"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/fallback_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/article_error"
+            android:textColor="?attr/app_muted"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/open_original"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="?attr/app_segmented_selected"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:text="@string/article_open_original"
+            android:textColor="?attr/app_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <WebView
         android:id="@+id/web"
         android:layout_width="match_parent"

@@ -1,5 +1,6 @@
 package com.example.feed
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.Bundle
@@ -16,6 +17,10 @@ class SourcesActivity : AppCompatActivity() {
 
     private lateinit var content: LinearLayout
     private val density by lazy { resources.displayMetrics.density }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Lang.wrap(newBase))
+    }
 
     override fun onResume() {
         super.onResume()
@@ -44,7 +49,7 @@ class SourcesActivity : AppCompatActivity() {
 
     /** Sezioni: casella per attivarle e frecce per spostarle nella barra. */
     private fun drawSections() {
-        addHeader("Sezioni nella barra")
+        addHeader(Lang.text(this, R.string.sources_sections_header))
         val card = addCard()
         for (name in Sections.order(this)) {
             val row = horizontalRow()
@@ -63,19 +68,19 @@ class SourcesActivity : AppCompatActivity() {
         }
     }
 
-    /** Fonti singole, raggruppate per sezione. */
+    /** Fonti della lingua effettiva, raggruppate per sezione. I nomi delle testate non cambiano. */
     private fun drawSources() {
-        addHeader("Fonti")
-        val byCategory = FeedParser.feeds.groupBy { FeedParser.categoryOf(it) }
+        addHeader(Lang.text(this, R.string.sources_header))
+        val byCategory = Sources.catalog(this).groupBy { it.category }
         // Prima le sezioni nell'ordine scelto, poi eventuali fonti senza sezione.
         val groups = Sections.order(this) + (byCategory.keys - Sections.order(this).toSet())
         for (category in groups) {
-            val urls = byCategory[category] ?: continue
-            addSubHeader(category.ifEmpty { "Altre" })
+            val sources = byCategory[category] ?: continue
+            addSubHeader(Sections.labelOf(this, category).ifEmpty { Lang.text(this, R.string.sources_other) })
             val card = addCard()
-            for (url in urls) {
-                card.addView(checkBox(Sources.nameOf(url), Sources.isEnabled(this, url)) { checked ->
-                    Sources.setEnabled(this, url, checked)
+            for (source in sources) {
+                card.addView(checkBox(source.name, Sources.isEnabled(this, source.id)) { checked ->
+                    Sources.setEnabled(this, source.id, checked)
                 })
             }
         }
