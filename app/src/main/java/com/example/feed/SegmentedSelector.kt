@@ -43,32 +43,45 @@ object SegmentedSelector {
             val container = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 background = pill(themeColor(context, R.attr.app_segmented_bg), radius = dp(100).toFloat())
-                setPadding(dp(4), dp(4), dp(4), dp(4))
+                setPadding(dp(3), dp(3), dp(3), dp(3))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { topMargin = dp(8) }
             }
-            rowOptions.forEach { option ->
+            rowOptions.forEachIndexed { index, option ->
                 val isSelected = option.value == selected
                 val label = TextView(context).apply {
                     text = option.label
                     gravity = Gravity.CENTER
                     minHeight = dp(48)
-                    textSize = 15f
-                    setTypeface(if (newspaper) Typeface.SERIF else Typeface.DEFAULT, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
+                    textSize = 14f
+                    // Come Voltly: selezionato semibold, gli altri normali; il Giornale resta serif in grassetto.
+                    if (newspaper) {
+                        setTypeface(Typeface.SERIF, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
+                    } else {
+                        setTypeface(
+                            if (isSelected) Typeface.create("sans-serif-medium", Typeface.NORMAL) else Typeface.DEFAULT,
+                            Typeface.NORMAL
+                        )
+                    }
                     setTextColor(
                         themeColor(context, if (isSelected) R.attr.app_segmented_text else R.attr.app_segmented_muted)
                     )
+                    // Selezionato: pillola piena senza contorno, con una leggera ombra (niente bordi netti).
                     background = if (isSelected) {
-                        pill(themeColor(context, R.attr.app_segmented_selected), strokeWidth = dp(1), radius = dp(100).toFloat(), strokeColor = themeColor(context, R.attr.app_border))
+                        pill(themeColor(context, R.attr.app_segmented_selected), radius = dp(100).toFloat())
                     } else {
                         null
                     }
+                    elevation = if (isSelected) dp(2).toFloat() else 0f
                     foreground = rippleForeground(context)
                     isEnabled = enabled
                     alpha = if (enabled) 1f else 0.4f
-                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, option.weight)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, option.weight).apply {
+                        // Piccolo spazio tra i segmenti, come nel selettore di Voltly.
+                        if (index > 0) marginStart = dp(2)
+                    }
                     setOnClickListener { if (enabled && !isSelected) onSelect(option.value) }
                     accessibilityDelegate = object : View.AccessibilityDelegate() {
                         override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
