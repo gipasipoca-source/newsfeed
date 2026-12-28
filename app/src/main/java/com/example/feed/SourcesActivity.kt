@@ -23,6 +23,7 @@ class SourcesActivity : AppCompatActivity() {
         setContentView(R.layout.activity_sources)
 
         findViewById<TextView>(R.id.back).setOnClickListener { finish() }
+        ThemeSettings.styleTitle(this, findViewById(R.id.page_title))
         content = findViewById(R.id.content)
 
         redrawAll()

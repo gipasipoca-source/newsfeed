@@ -7,6 +7,8 @@
         <item name="app_muted">@color/app_muted</item>
         <item name="app_accent">@color/app_accent</item>
         <item name="app_placeholder">@color/app_placeholder</item>
+        <item name="app_radius">@dimen/card_radius</item>
+        <item name="app_border">#00000000</item>
         <!-- La barra di stato prende il colore dello sfondo dell'app. -->
         <item name="android:statusBarColor">?attr/app_bg</item>
         <item name="android:windowLightStatusBar">false</item>

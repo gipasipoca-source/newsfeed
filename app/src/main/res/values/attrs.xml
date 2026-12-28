@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Colori del tema dell'app, che cambiano con il tema scelto (chiaro, scuro, AMOLED). -->
+<!-- Colori e forme del tema dell'app, che cambiano con il tema scelto. -->
 <resources>
     <attr name="app_bg" format="color" />
     <attr name="app_surface" format="color" />
@@ -7,4 +7,6 @@
     <attr name="app_muted" format="color" />
     <attr name="app_accent" format="color" />
     <attr name="app_placeholder" format="color" />
+    <attr name="app_radius" format="dimension" />
+    <attr name="app_border" format="color" />
 </resources>

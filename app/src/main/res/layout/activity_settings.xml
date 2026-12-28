@@ -40,6 +40,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:id="@+id/page_title"
                     android:text="Impostazioni"
                     android:textColor="?attr/app_text"
                     android:textSize="30sp"
@@ -114,6 +115,16 @@
                         android:minHeight="56dp"
                         android:paddingStart="12dp"
                         android:text="AMOLED (nero puro)"
+                        android:textColor="?attr/app_text"
+                        android:textSize="17sp" />
+                    <RadioButton
+                        android:id="@+id/radio_newspaper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="?attr/app_accent"
+                        android:minHeight="56dp"
+                        android:paddingStart="12dp"
+                        android:text="Newspaper (giornale)"
                         android:textColor="?attr/app_text"
                         android:textSize="17sp" />
                 </RadioGroup>

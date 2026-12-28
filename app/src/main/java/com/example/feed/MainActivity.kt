@@ -95,6 +95,7 @@ class MainActivity : AppCompatActivity() {
         val search = header.findViewById<EditText>(R.id.search)
         val settingsButton = header.findViewById<TextView>(R.id.settings_button)
         weatherView = header.findViewById(R.id.weather)
+        ThemeSettings.styleTitle(this, header.findViewById(R.id.app_title))
 
         // Barra delle sezioni: una pillola per ogni categoria.
         categoriesRow = findViewById(R.id.categories)
@@ -424,7 +425,9 @@ class MainActivity : AppCompatActivity() {
                 ?: LayoutInflater.from(this@MainActivity).inflate(R.layout.item_news, parent, false)
             val item = shown[position]
 
-            view.findViewById<TextView>(R.id.title).text = item.title
+            val titleView = view.findViewById<TextView>(R.id.title)
+            titleView.text = item.title
+            ThemeSettings.styleTitle(this@MainActivity, titleView)
             view.findViewById<TextView>(R.id.source).text = item.source
             view.findViewById<TextView>(R.id.time).text = formatDate(item.published)
 

@@ -7,15 +7,43 @@
         <item name="app_muted">@color/app_muted</item>
         <item name="app_accent">@color/app_accent</item>
         <item name="app_placeholder">@color/app_placeholder</item>
+        <item name="app_radius">@dimen/card_radius</item>
+        <item name="app_border">#00000000</item>
         <!-- La barra di stato prende il colore dello sfondo dell'app. -->
         <item name="android:statusBarColor">?attr/app_bg</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <!-- Tema AMOLED: nero puro, utile per lo schermo AMOLED con il tema scuro. -->
+    <!-- Tema AMOLED: nero puro. -->
     <style name="Theme.Feed.Amoled" parent="Theme.Feed">
         <item name="app_bg">#000000</item>
-        <item name="app_surface">#0D0D0D</item>
-        <item name="app_placeholder">#1A1A1A</item>
+        <item name="app_surface">#000000</item>
+        <item name="app_placeholder">#17171A</item>
+    </style>
+
+    <!-- Tema Newspaper: carta chiara, serif, card squadrate con bordo sottile. -->
+    <style name="Theme.Feed.Newspaper" parent="Theme.Feed">
+        <item name="app_bg">#F4ECD8</item>
+        <item name="app_surface">#FBF6E9</item>
+        <item name="app_text">#1A1712</item>
+        <item name="app_muted">#5C5344</item>
+        <item name="app_accent">#8A6D2F</item>
+        <item name="app_placeholder">#E4D9BE</item>
+        <item name="app_radius">4dp</item>
+        <item name="app_border">#D8CCB0</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- Versione scura del tema Newspaper: carta scura. -->
+    <style name="Theme.Feed.NewspaperDark" parent="Theme.Feed">
+        <item name="app_bg">#0D0B08</item>
+        <item name="app_surface">#171410</item>
+        <item name="app_text">#E8DCC0</item>
+        <item name="app_muted">#A99B7D</item>
+        <item name="app_accent">#C9A227</item>
+        <item name="app_placeholder">#241E16</item>
+        <item name="app_radius">4dp</item>
+        <item name="app_border">#3A3226</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

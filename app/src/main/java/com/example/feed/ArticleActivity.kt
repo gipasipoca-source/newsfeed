@@ -22,7 +22,10 @@ class ArticleActivity : AppCompatActivity() {
         }
 
         findViewById<TextView>(R.id.back).setOnClickListener { finish() }
-        findViewById<TextView>(R.id.article_title).text = intent.getStringExtra(EXTRA_TITLE).orEmpty()
+        findViewById<TextView>(R.id.article_title).apply {
+            text = intent.getStringExtra(EXTRA_TITLE).orEmpty()
+            ThemeSettings.styleTitle(this@ArticleActivity, this)
+        }
 
         val web = findViewById<WebView>(R.id.web)
         web.settings.javaScriptEnabled = true

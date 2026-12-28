@@ -33,13 +33,15 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_settings)
 
         findViewById<TextView>(R.id.back).setOnClickListener { finish() }
+        ThemeSettings.styleTitle(this, findViewById(R.id.page_title))
 
         val group = findViewById<RadioGroup>(R.id.theme_group)
         val idByChoice = mapOf(
             ThemeSettings.CHOICE_LIGHT to R.id.radio_light,
             ThemeSettings.CHOICE_DARK to R.id.radio_dark,
             ThemeSettings.CHOICE_AUTO to R.id.radio_auto,
-            ThemeSettings.CHOICE_AMOLED to R.id.radio_amoled
+            ThemeSettings.CHOICE_AMOLED to R.id.radio_amoled,
+            ThemeSettings.CHOICE_NEWSPAPER to R.id.radio_newspaper
         )
 
         // Imposta la scelta attuale prima di collegare il listener.

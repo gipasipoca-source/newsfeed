@@ -17,6 +17,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:id="@+id/app_title"
             android:text="Notizie"
             android:textColor="?attr/app_text"
             android:textSize="30sp"

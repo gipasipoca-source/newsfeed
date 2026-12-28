@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="app_bg">#F2F2F7</color>
-    <color name="app_surface">#FFFFFF</color>
-    <color name="app_text">#1C1B1F</color>
+    <color name="app_bg">#F2F2F4</color>
+    <color name="app_surface">#FCFCFE</color>
+    <color name="app_text">#0B0B0D</color>
     <color name="app_muted">#6E6E73</color>
-    <color name="app_accent">#6A35B0</color>
-    <color name="app_placeholder">#E4E4EA</color>
+    <color name="app_accent">#0A6CFF</color>
+    <color name="app_placeholder">#E9E9EE</color>
 </resources>
