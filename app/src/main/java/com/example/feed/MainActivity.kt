@@ -17,6 +17,7 @@ import android.graphics.Typeface
 import android.os.Looper
 import android.util.TypedValue
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import android.view.Gravity
 import android.text.Editable
 import android.text.TextWatcher
@@ -125,6 +126,7 @@ class MainActivity : AppCompatActivity() {
             // La posizione include l'intestazione, quindi va sottratta.
             val index = position - list.headerViewsCount
             if (index in shown.indices) {
+                Personal.recordOpen(this, shown[index])
                 startActivity(
                     Intent(this, ArticleActivity::class.java)
                         .putExtra(ArticleActivity.EXTRA_URL, shown[index].link)
@@ -313,20 +315,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyFilter(query: String) {
         currentQuery = query.trim()
-        shown.clear()
-        shown += items.filter {
+        val matching = items.filter {
             (selectedCategory == ALL_CATEGORY || it.category == selectedCategory) &&
                 (currentQuery.isEmpty() ||
                     it.title.contains(currentQuery, ignoreCase = true) ||
                     it.source.contains(currentQuery, ignoreCase = true))
-        }.sortedWith(
-            compareBy<NewsItem>(
-                // In "Tutti" prima l'Attualità, poi il resto.
-                { if (selectedCategory == ALL_CATEGORY && it.category == "Attualità") 0 else 1 },
-                // Dentro ogni gruppo, prima le notizie con foto.
-                { if (it.imageUrl.isNotEmpty()) 0 else 1 }
-            )
-        )
+        }
+        shown.clear()
+        // "Tutti" si mescola tra testate e categorie; le altre sezioni seguono il punteggio.
+        shown += Personal.arrange(this, matching, mixed = selectedCategory == ALL_CATEGORY)
         adapter.notifyDataSetChanged()
     }
 
@@ -420,16 +417,39 @@ class MainActivity : AppCompatActivity() {
 
         override fun getItemId(position: Int): Long = position.toLong()
 
+        override fun getViewTypeCount(): Int = 2
+
+        // Ogni quattro notizie: una grande con immagine, poi tre compatte.
+        override fun getItemViewType(position: Int): Int = if (position % 4 == 0) 0 else 1
+
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            val view = convertView
-                ?: LayoutInflater.from(this@MainActivity).inflate(R.layout.item_news, parent, false)
             val item = shown[position]
+            val type = getItemViewType(position)
+            // La vista riciclata va usata solo se è dello stesso tipo (grande o compatta).
+            val view = if (convertView != null && convertView.tag == type) {
+                convertView
+            } else {
+                val layout = if (type == 0) R.layout.item_news else R.layout.item_news_compact
+                LayoutInflater.from(this@MainActivity).inflate(layout, parent, false).also { it.tag = type }
+            }
 
             val titleView = view.findViewById<TextView>(R.id.title)
             titleView.text = item.title
             ThemeSettings.styleTitle(this@MainActivity, titleView)
             view.findViewById<TextView>(R.id.source).text = item.source
             view.findViewById<TextView>(R.id.time).text = formatDate(item.published)
+
+            // Preferito: cuore pieno se la notizia è salvata.
+            val favorite = view.findViewById<TextView>(R.id.favorite_button)
+            favorite.text = if (Personal.isFavorite(this@MainActivity, item)) "♥" else "♡"
+            favorite.setOnClickListener {
+                Personal.toggleFavorite(this@MainActivity, item)
+                applyFilter(currentQuery)
+            }
+            view.findViewById<TextView>(R.id.share_button).setOnClickListener { shareItem(item) }
+            view.findViewById<TextView>(R.id.menu_button).setOnClickListener { anchor ->
+                showItemMenu(anchor, item)
+            }
 
             val image = view.findViewById<ImageView>(R.id.image)
             image.tag = item.imageUrl
@@ -442,5 +462,42 @@ class MainActivity : AppCompatActivity() {
             }
             return view
         }
+    }
+
+    private fun shareItem(item: NewsItem) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, "${item.title}\n${item.link}")
+        }
+        startActivity(Intent.createChooser(send, "Condividi"))
+    }
+
+    /** Menu della card: salva, condividi, non mi interessa, nascondi fonte. */
+    private fun showItemMenu(anchor: View, item: NewsItem) {
+        val popup = PopupMenu(this, anchor)
+        val saved = Personal.isFavorite(this, item)
+        popup.menu.add(0, 1, 0, if (saved) "Rimuovi dai salvati" else "Salva")
+        popup.menu.add(0, 2, 1, "Condividi")
+        popup.menu.add(0, 3, 2, "Non mi interessa")
+        popup.menu.add(0, 4, 3, "Nascondi ${item.source}")
+        popup.setOnMenuItemClickListener { menuItem ->
+            when (menuItem.itemId) {
+                1 -> {
+                    Personal.toggleFavorite(this, item)
+                    applyFilter(currentQuery)
+                }
+                2 -> shareItem(item)
+                3 -> {
+                    Personal.notInterested(this, item)
+                    applyFilter(currentQuery)
+                }
+                4 -> {
+                    Personal.hideSource(this, item.source)
+                    applyFilter(currentQuery)
+                }
+            }
+            true
+        }
+        popup.show()
     }
 }
