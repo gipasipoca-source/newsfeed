@@ -9,7 +9,7 @@ import android.content.Context
 object Sections {
 
     /** Tutte le sezioni disponibili. Devono coincidere con i nomi usati in FeedParser.categoryOf. */
-    val ALL = listOf("Attualità", "Cronaca", "Economia", "Tecnologia", "Sport", "Auto", "Gaming", "Cremona")
+    val ALL = listOf("Attualità", "Cronaca", "Economia", "Tecnologia", "Sport", "Auto", "Gaming", "Cultura", "Cremona")
 
     private const val PREFS = "settings"
     private const val KEY_ENABLED = "sections"

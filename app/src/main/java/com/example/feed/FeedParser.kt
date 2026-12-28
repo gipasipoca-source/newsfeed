@@ -41,8 +41,18 @@ object FeedParser {
         "https://www.quattroruote.it/rss",
         "https://www.alvolante.it/feed",
         "https://www.insella.it/feed/",
-        "https://www.cremonaoggi.it/feed/",
-        "https://www.laprovinciacr.it/feed/"
+        "https://www.ansa.it/sito/ansait_rss.xml",
+        "https://www.fanpage.it/feed/",
+        "https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it",
+        "https://www.androidworld.it/feed/",
+        "https://tech.fanpage.it/feed/",
+        "https://www.gazzetta.it/rss/home.xml",
+        "https://news.google.com/rss/search?q=moto+OR+motociclismo&hl=it&gl=IT&ceid=IT:it",
+        "https://www.everyeye.it/feed/feed_news_rss.asp",
+        "https://cinema.everyeye.it/feed/feed_news_rss.asp",
+        "https://serial.everyeye.it/feed/feed_news_rss.asp",
+        "https://www.rollingstone.it/feed/",
+        "https://news.google.com/rss/search?q=scienza+OR+spazio+OR+astronomia&hl=it&gl=IT&ceid=IT:it"
     )
 
     private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) FeedApp/1.2"
@@ -72,9 +82,26 @@ object FeedParser {
         "https://www.quattroruote.it/rss",
         "https://www.alvolante.it/feed",
         "https://www.insella.it/feed/" -> "Auto"
-        "https://www.cremonaoggi.it/feed/",
-        "https://www.laprovinciacr.it/feed/" -> "Cremona"
+        "https://www.ansa.it/sito/ansait_rss.xml",
+        "https://www.fanpage.it/feed/",
+        "https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it" -> "Attualità"
+        "https://www.androidworld.it/feed/",
+        "https://tech.fanpage.it/feed/" -> "Tecnologia"
+        "https://www.gazzetta.it/rss/home.xml" -> "Sport"
+        "https://news.google.com/rss/search?q=moto+OR+motociclismo&hl=it&gl=IT&ceid=IT:it" -> "Auto"
+        "https://www.everyeye.it/feed/feed_news_rss.asp" -> "Gaming"
+        "https://cinema.everyeye.it/feed/feed_news_rss.asp",
+        "https://serial.everyeye.it/feed/feed_news_rss.asp",
+        "https://www.rollingstone.it/feed/",
+        "https://news.google.com/rss/search?q=scienza+OR+spazio+OR+astronomia&hl=it&gl=IT&ceid=IT:it" -> "Cultura"
         else -> ""
+    }
+
+    /** Google News mette la testata nel titolo ("Notizia - Testata"): la sposta nel campo fonte. */
+    private fun splitSource(title: String, fallback: String): Pair<String, String> {
+        val cut = title.lastIndexOf(" - ")
+        if (cut <= 0 || cut >= title.length - 3) return title to fallback
+        return title.substring(0, cut).trim() to title.substring(cut + 3).trim()
     }
 
     fun openConnection(url: String): HttpURLConnection {
@@ -153,11 +180,17 @@ object FeedParser {
                                     if (image.isEmpty()) {
                                         image = imgRegex.find(description)?.groupValues?.get(1).orEmpty()
                                     }
+                                    // Per Google News la testata è nel titolo, quindi si separa.
+                                    val (cleanTitle, sourceName) = if (feedUrl.contains("news.google.com")) {
+                                        splitSource(title.trim(), feedTitle.trim())
+                                    } else {
+                                        title.trim() to feedTitle.trim()
+                                    }
                                     out.add(
                                         NewsItem(
-                                            title = title.trim(),
+                                            title = cleanTitle,
                                             link = link.trim(),
-                                            source = feedTitle.trim(),
+                                            source = sourceName,
                                             imageUrl = image.trim(),
                                             published = published.trim()
                                         )

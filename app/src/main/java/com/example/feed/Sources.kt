@@ -31,8 +31,18 @@ object Sources {
         "https://www.quattroruote.it/rss" to "Quattroruote",
         "https://www.alvolante.it/feed" to "Al Volante",
         "https://www.insella.it/feed/" to "In Sella",
-        "https://www.cremonaoggi.it/feed/" to "CremonaOggi",
-        "https://www.laprovinciacr.it/feed/" to "La Provincia di Cremona"
+        "https://www.ansa.it/sito/ansait_rss.xml" to "ANSA",
+        "https://www.fanpage.it/feed/" to "Fanpage",
+        "https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it" to "Google News",
+        "https://www.androidworld.it/feed/" to "AndroidWorld",
+        "https://tech.fanpage.it/feed/" to "Fanpage Tech",
+        "https://www.gazzetta.it/rss/home.xml" to "Gazzetta dello Sport",
+        "https://news.google.com/rss/search?q=moto+OR+motociclismo&hl=it&gl=IT&ceid=IT:it" to "Google News Moto",
+        "https://www.everyeye.it/feed/feed_news_rss.asp" to "Everyeye",
+        "https://cinema.everyeye.it/feed/feed_news_rss.asp" to "Everyeye Cinema",
+        "https://serial.everyeye.it/feed/feed_news_rss.asp" to "Everyeye Serie TV",
+        "https://www.rollingstone.it/feed/" to "Rolling Stone Italia",
+        "https://news.google.com/rss/search?q=scienza+OR+spazio+OR+astronomia&hl=it&gl=IT&ceid=IT:it" to "Google News Scienza"
     )
 
     private const val PREFS = "settings"
