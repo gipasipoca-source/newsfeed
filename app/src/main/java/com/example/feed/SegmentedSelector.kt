@@ -68,9 +68,9 @@ object SegmentedSelector {
                     setTextColor(
                         themeColor(context, if (isSelected) R.attr.app_segmented_text else R.attr.app_segmented_muted)
                     )
-                    // Selezionato: pillola piena senza contorno, con una leggera ombra (niente bordi netti).
+                    // Selezionato: pillola piena con un sottile contorno (trasparente nei temi chiari) e una leggera ombra.
                     background = if (isSelected) {
-                        pill(themeColor(context, R.attr.app_segmented_selected), radius = dp(100).toFloat())
+                        pill(themeColor(context, R.attr.app_segmented_selected), strokeWidth = dp(1), radius = dp(100).toFloat(), strokeColor = themeColor(context, R.attr.app_segmented_border))
                     } else {
                         null
                     }

@@ -13,4 +13,5 @@
     <attr name="app_segmented_selected" format="color" />
     <attr name="app_segmented_text" format="color" />
     <attr name="app_segmented_muted" format="color" />
+    <attr name="app_segmented_border" format="color" />
 </resources>

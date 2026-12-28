@@ -13,6 +13,7 @@
         <item name="app_segmented_selected">#1F1F24</item>
         <item name="app_segmented_text">@color/app_text</item>
         <item name="app_segmented_muted">@color/app_muted</item>
+        <item name="app_segmented_border">#3A3A40</item>
         <!-- La barra di stato prende il colore dello sfondo dell'app. -->
         <item name="android:statusBarColor">?attr/app_bg</item>
         <item name="android:windowLightStatusBar">false</item>
