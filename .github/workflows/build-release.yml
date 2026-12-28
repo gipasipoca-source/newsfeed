@@ -55,32 +55,27 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
-      - name: Build release APK e AAB
+      - name: Build release APK
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle :app:assembleRelease :app:bundleRelease --no-daemon
+        run: gradle :app:assembleRelease --no-daemon
 
       - name: Name artifacts
         run: |
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           cp app/build/outputs/apk/release/app-release.apk "Feed-${VERSION}-release.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "Feed-${VERSION}-release.aab"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Feed-${{ env.VERSION }}-release
-          path: |
-            Feed-${{ env.VERSION }}-release.apk
-            Feed-${{ env.VERSION }}-release.aab
+          path: Feed-${{ env.VERSION }}-release.apk
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            Feed-${{ env.VERSION }}-release.apk
-            Feed-${{ env.VERSION }}-release.aab
+          files: Feed-${{ env.VERSION }}-release.apk
