@@ -158,6 +158,8 @@ class MainActivity : AppCompatActivity() {
                     Intent(this, ArticleActivity::class.java)
                         .putExtra(ArticleActivity.EXTRA_URL, shown[index].link)
                         .putExtra(ArticleActivity.EXTRA_TITLE, shown[index].source)
+                        .putExtra(ArticleActivity.EXTRA_HEADLINE, shown[index].title)
+                        .putExtra(ArticleActivity.EXTRA_SUMMARY, shown[index].summary)
                 )
             }
         }
@@ -306,6 +308,7 @@ class MainActivity : AppCompatActivity() {
                     .put("imageUrl", item.imageUrl)
                     .put("published", item.published)
                     .put("category", item.category)
+                    .put("summary", item.summary)
             )
         }
         cachePrefs.edit().putString(cacheKey(), array.toString()).apply()
@@ -323,7 +326,8 @@ class MainActivity : AppCompatActivity() {
                     source = o.getString("source"),
                     imageUrl = o.getString("imageUrl"),
                     published = o.getString("published"),
-                    category = o.getString("category")
+                    category = o.getString("category"),
+                    summary = o.optString("summary", "")
                 )
             }
         } catch (e: Exception) {

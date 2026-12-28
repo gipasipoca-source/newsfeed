@@ -11,7 +11,9 @@ data class NewsItem(
     val source: String,
     val imageUrl: String,
     val published: String,
-    val category: String = ""
+    val category: String = "",
+    // Testo breve, senza HTML, dalla descrizione del feed. Può essere vuoto.
+    val summary: String = ""
 )
 
 /** Legge i feed RSS e Atom e restituisce le notizie. Usato dall'app e dalle notifiche. */
@@ -25,6 +27,21 @@ object FeedParser {
         val cut = title.lastIndexOf(" - ")
         if (cut <= 0 || cut >= title.length - 3) return title to fallback
         return title.substring(0, cut).trim() to title.substring(cut + 3).trim()
+    }
+
+    /** Toglie i tag HTML e le entità più comuni, accorcia a un riassunto di poche frasi. */
+    fun plainText(html: String): String {
+        val text = html
+            .replace(Regex("<[^>]*>"), " ")
+            .replace("&nbsp;", " ")
+            .replace("&quot;", "\"")
+            .replace("&#39;", "'")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&amp;", "&")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        return if (text.length > 400) text.take(400).trimEnd() + "…" else text
     }
 
     fun openConnection(url: String): HttpURLConnection {
@@ -123,7 +140,8 @@ object FeedParser {
                                             link = link.trim(),
                                             source = sourceName,
                                             imageUrl = image.trim(),
-                                            published = published.trim()
+                                            published = published.trim(),
+                                            summary = plainText(description)
                                         )
                                     )
                                 }

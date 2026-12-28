@@ -64,6 +64,7 @@
     <string name="notif_test_source">Feed di prova</string>
     <string name="article_open_original">Apri l\'originale</string>
     <string name="article_error">Questa pagina non si apre nell\'app.</string>
+    <string name="article_no_summary">Per questo articolo non c\'è un riassunto. Apri l\'originale per leggerlo.</string>
     <string name="relative_now">ora</string>
     <string name="relative_minutes">%1$d min fa</string>
     <string name="relative_hours">%1$d ore fa</string>

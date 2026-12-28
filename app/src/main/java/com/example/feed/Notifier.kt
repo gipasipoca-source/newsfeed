@@ -131,6 +131,8 @@ object Notifier {
         val intent = Intent(context, ArticleActivity::class.java)
             .putExtra(ArticleActivity.EXTRA_URL, item.link)
             .putExtra(ArticleActivity.EXTRA_TITLE, item.source)
+            .putExtra(ArticleActivity.EXTRA_HEADLINE, item.title)
+            .putExtra(ArticleActivity.EXTRA_SUMMARY, item.summary)
         val pending = PendingIntent.getActivity(
             context,
             id,

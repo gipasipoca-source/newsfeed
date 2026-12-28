@@ -64,6 +64,7 @@
     <string name="notif_test_source">Feed test</string>
     <string name="article_open_original">Open original</string>
     <string name="article_error">This page can\'t be opened in the app.</string>
+    <string name="article_no_summary">No summary is available for this article. Open the original to read it.</string>
     <string name="relative_now">now</string>
     <string name="relative_minutes">%1$d min ago</string>
     <string name="relative_hours">%1$dh ago</string>
