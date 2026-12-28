@@ -17,6 +17,12 @@ class SourcesActivity : AppCompatActivity() {
     private lateinit var content: LinearLayout
     private val density by lazy { resources.displayMetrics.density }
 
+    override fun onResume() {
+        super.onResume()
+        // Se la città è cambiata nelle Impostazioni, l'etichetta della sezione si aggiorna subito.
+        if (::content.isInitialized) redrawAll()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeSettings.apply(this)
         super.onCreate(savedInstanceState)
@@ -42,7 +48,7 @@ class SourcesActivity : AppCompatActivity() {
         val card = addCard()
         for (name in Sections.order(this)) {
             val row = horizontalRow()
-            row.addView(checkBox(name, Sections.isEnabled(this, name)) { checked ->
+            row.addView(checkBox(Sections.labelOf(this, name), Sections.isEnabled(this, name)) { checked ->
                 Sections.setEnabled(this, name, checked)
             }.apply { layoutParams = weightedParams() })
             row.addView(arrow("▲") {

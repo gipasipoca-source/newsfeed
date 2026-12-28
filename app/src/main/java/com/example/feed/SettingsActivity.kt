@@ -5,6 +5,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.content.Intent
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.Toast
 import android.widget.TextView
@@ -67,6 +70,18 @@ class SettingsActivity : AppCompatActivity() {
             val minutes = idByInterval.entries.firstOrNull { it.value == checkedId }?.key
                 ?: Notifier.DEFAULT_INTERVAL
             Notifier.setInterval(this, minutes)
+        }
+
+        // Città per la sezione locale: se piena sostituisce la posizione, se vuota è automatica.
+        findViewById<EditText>(R.id.city_override).apply {
+            setText(Local.override(this@SettingsActivity))
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: Editable?) {
+                    Local.setOverride(this@SettingsActivity, s?.toString().orEmpty())
+                }
+            })
         }
 
         // Sezioni e fonti: si gestiscono nella loro pagina.

@@ -1,6 +1,7 @@
 package com.example.feed
 
 import android.content.Context
+import android.content.SharedPreferences
 
 /**
  * Sezioni mostrate nella barra in alto. "Tutti" è sempre presente.
@@ -9,13 +10,36 @@ import android.content.Context
 object Sections {
 
     /** Tutte le sezioni disponibili. Devono coincidere con i nomi usati in FeedParser.categoryOf. */
-    val ALL = listOf("Attualità", "Cronaca", "Economia", "Tecnologia", "Sport", "Auto", "Gaming", "Cultura", "Cremona")
+    val ALL = listOf("Attualità", "Cronaca", "Economia", "Tecnologia", "Sport", "Auto", "Gaming", "Cultura", Local.KEY)
 
     private const val PREFS = "settings"
     private const val KEY_ENABLED = "sections"
     private const val KEY_ORDER = "section_order"
+    private const val KEY_MIGRATED = "locale_migrated"
+    private const val OLD_LOCAL = "Cremona"
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    /**
+     * Apre le preferenze e, una sola volta, converte la vecchia sezione "Cremona" in "locale",
+     * mantenendo ordine e stato attivo/disattivo.
+     */
+    private fun prefs(context: Context): SharedPreferences {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!p.getBoolean(KEY_MIGRATED, false)) {
+            val editor = p.edit()
+            p.getString(KEY_ORDER, null)?.let {
+                editor.putString(KEY_ORDER, it.replace(OLD_LOCAL, Local.KEY))
+            }
+            p.getStringSet(KEY_ENABLED, null)?.let { set ->
+                editor.putStringSet(KEY_ENABLED, set.map { if (it == OLD_LOCAL) Local.KEY else it }.toSet())
+            }
+            editor.putBoolean(KEY_MIGRATED, true).apply()
+        }
+        return p
+    }
+
+    /** Testo di una sezione nella barra e nella pagina "Sezioni e fonti". */
+    fun labelOf(context: Context, name: String): String =
+        if (name == Local.KEY) Local.label(context) else name
 
     /** Ordine scelto dall'utente; le sezioni nuove finiscono in coda. */
     fun order(context: Context): List<String> {

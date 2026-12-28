@@ -1,0 +1,72 @@
+package com.example.feed
+
+import android.content.Context
+import java.net.URLEncoder
+
+/**
+ * Sezione locale. La chiave interna è fissa ("locale"); l'etichetta mostra la città.
+ * La città è quella scritta a mano nelle Impostazioni, altrimenti quella rilevata dalla posizione.
+ * L'ultima città e provincia rilevate sono salvate, così la sezione funziona anche senza posizione.
+ */
+object Local {
+
+    /** Chiave stabile della sezione: non cambia mai, anche se cambia la città. */
+    const val KEY = "locale"
+
+    /** Etichetta usata quando la città non è nota. */
+    const val UNKNOWN_LABEL = "Vicino a te"
+
+    /** Sotto questo numero di notizie si aggiunge la provincia alla ricerca. */
+    const val MIN_RESULTS = 8
+
+    private const val PREFS = "local"
+    private const val KEY_OVERRIDE = "city_override"
+    private const val KEY_CITY = "city"
+    private const val KEY_PROVINCE = "province"
+    private const val KEY_LAT = "lat"
+    private const val KEY_LON = "lon"
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** Città scritta a mano nelle Impostazioni. Vuota = automatica. */
+    fun override(context: Context): String = prefs(context).getString(KEY_OVERRIDE, "").orEmpty().trim()
+
+    fun setOverride(context: Context, city: String) {
+        prefs(context).edit().putString(KEY_OVERRIDE, city.trim()).apply()
+    }
+
+    /** Città in uso: quella scritta a mano, altrimenti l'ultima rilevata. Null se non è nota. */
+    fun currentCity(context: Context): String? =
+        override(context).ifEmpty { null } ?: prefs(context).getString(KEY_CITY, null)
+
+    /** Provincia dell'ultima rilevazione automatica. */
+    fun province(context: Context): String? =
+        if (override(context).isNotEmpty()) null else prefs(context).getString(KEY_PROVINCE, null)
+
+    /** Ultime coordinate note, usate per il meteo quando la posizione non è disponibile. */
+    fun lastLatitude(context: Context): Double? =
+        if (prefs(context).contains(KEY_LAT)) prefs(context).getFloat(KEY_LAT, 0f).toDouble() else null
+
+    fun lastLongitude(context: Context): Double? =
+        if (prefs(context).contains(KEY_LON)) prefs(context).getFloat(KEY_LON, 0f).toDouble() else null
+
+    /** Salva l'ultima posizione e, se nota, città e provincia. Un valore nullo non cancella quello precedente. */
+    fun saveLocation(context: Context, lat: Double, lon: Double, city: String?, province: String?) {
+        val editor = prefs(context).edit()
+            .putFloat(KEY_LAT, lat.toFloat())
+            .putFloat(KEY_LON, lon.toFloat())
+        if (!city.isNullOrBlank()) {
+            editor.putString(KEY_CITY, city)
+            if (province.isNullOrBlank()) editor.remove(KEY_PROVINCE) else editor.putString(KEY_PROVINCE, province)
+        }
+        editor.apply()
+    }
+
+    /** Etichetta della sezione: la città, oppure "Vicino a te" se non è nota. */
+    fun label(context: Context): String = currentCity(context) ?: UNKNOWN_LABEL
+
+    /** Feed Google News di una ricerca, con la query codificata. */
+    fun feedUrl(query: String): String =
+        "https://news.google.com/rss/search?q=" + URLEncoder.encode(query, "UTF-8") +
+            "&hl=it&gl=IT&ceid=IT:it"
+}

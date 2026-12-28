@@ -65,6 +65,8 @@ class MainActivity : AppCompatActivity() {
     private var appliedTheme = -1
     private var appliedSections: List<String> = emptyList()
     private var appliedSources: List<String> = emptyList()
+    private var appliedOverride = ""
+    private lateinit var localHint: View
     private val cachePrefs by lazy { getSharedPreferences("cache", MODE_PRIVATE) }
 
     // Se l'utente concede la posizione, ricarica le notizie e il meteo della sua zona.
@@ -79,6 +81,7 @@ class MainActivity : AppCompatActivity() {
         appliedTheme = ThemeSettings.get(this)
         appliedSections = Sections.enabled(this)
         appliedSources = Sources.activeFeeds(this)
+        appliedOverride = Local.override(this)
         super.onCreate(savedInstanceState)
         // Dopo un cambio tema la schermata viene ricreata: ripristina la sezione scelta.
         savedInstanceState?.getString(KEY_CATEGORY)?.let { selectedCategory = it }
@@ -95,6 +98,14 @@ class MainActivity : AppCompatActivity() {
         list.addHeaderView(header, null, false)
         val search = header.findViewById<EditText>(R.id.search)
         val settingsButton = header.findViewById<TextView>(R.id.settings_button)
+        // Messaggio della sezione locale, con le azioni per attivare la posizione o scrivere la città.
+        localHint = header.findViewById(R.id.local_hint)
+        header.findViewById<TextView>(R.id.local_enable_location).setOnClickListener {
+            locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+        header.findViewById<TextView>(R.id.local_open_settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
         weatherView = header.findViewById(R.id.weather)
         ThemeSettings.styleTitle(this, header.findViewById(R.id.app_title))
 
@@ -104,7 +115,7 @@ class MainActivity : AppCompatActivity() {
         // Tutti più le sezioni attive scelte nelle Impostazioni.
         (listOf(ALL_CATEGORY) + Sections.enabled(this)).forEach { name ->
             val chip = TextView(this).apply {
-                text = "${iconOf(name)}  $name"
+                text = "${iconOf(name)}  ${Sections.labelOf(this@MainActivity, name)}"
                 textSize = 15f
                 tag = name
                 val horizontal = (14 * density).toInt()
@@ -119,6 +130,7 @@ class MainActivity : AppCompatActivity() {
             categoriesRow.addView(chip)
         }
         updateChips()
+        updateLocalHint()
 
         adapter = NewsAdapter()
         list.adapter = adapter
@@ -194,9 +206,11 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // Se tema o sezioni sono cambiati nelle impostazioni, ricrea la schermata.
+        // Con una città nuova nelle Impostazioni le notizie locali vanno ricaricate.
         if (ThemeSettings.get(this) != appliedTheme ||
             Sections.enabled(this) != appliedSections ||
-            Sources.activeFeeds(this) != appliedSources
+            Sources.activeFeeds(this) != appliedSources ||
+            Local.override(this) != appliedOverride
         ) {
             recreate()
         }
@@ -213,6 +227,16 @@ class MainActivity : AppCompatActivity() {
                     // Un feed che non risponde non blocca gli altri.
                 }
             }
+            // Posizione: aggiorna la città rilevata, poi scarica le notizie locali della città.
+            val location = lastKnownLocation()
+            val geo = location?.let { cityAndProvince(it) }
+            if (location != null) {
+                Local.saveLocation(this, location.latitude, location.longitude, geo?.first, geo?.second)
+            }
+            val city = Local.currentCity(this)
+            if (city != null) {
+                fresh += fetchLocal(city, Local.province(this))
+            }
             val online = fresh.isNotEmpty()
             // Con la connessione mostra le notizie appena scaricate e aggiorna la cache; senza, usa la cache.
             val result: List<NewsItem> = if (online) {
@@ -221,12 +245,11 @@ class MainActivity : AppCompatActivity() {
             } else {
                 loadCache()
             }
-            // Meteo della posizione del telefono; se non disponibile, Cremona.
-            val location = lastKnownLocation()
-            // Nome della località: dalla posizione del telefono, o Cremona se non c'è.
-            val place = if (location == null) "Cremona" else cityName(location)
-            val weather = fetchWeather(location?.latitude ?: 45.13, location?.longitude ?: 10.02)
-            val label = listOfNotNull(place, weather).joinToString("  ")
+            // Meteo: dalla posizione del telefono, o dall'ultima posizione nota. Senza nessuna, niente meteo.
+            val lat = location?.latitude ?: Local.lastLatitude(this)
+            val lon = location?.longitude ?: Local.lastLongitude(this)
+            val weather = if (lat != null && lon != null) fetchWeather(lat, lon) else null
+            val label = listOfNotNull(city, weather).joinToString("  ")
             runOnUiThread {
                 if (label.isNotEmpty()) {
                     weatherView.text = label
@@ -236,6 +259,8 @@ class MainActivity : AppCompatActivity() {
                 // Prima le notizie con foto: sortedByDescending è stabile, quindi l'ordine interno resta.
                 items += result.sortedByDescending { it.imageUrl.isNotEmpty() }
                 applyFilter(currentQuery)
+                updateChips()
+                updateLocalHint()
                 lastItems = items.toList()
                 swipe.isRefreshing = false
                 when {
@@ -330,7 +355,16 @@ class MainActivity : AppCompatActivity() {
     private fun selectCategory(name: String) {
         selectedCategory = name
         updateChips()
+        updateLocalHint()
         applyFilter(currentQuery)
+    }
+
+    /** Mostra il messaggio della sezione locale solo se la città non è nota. */
+    private fun updateLocalHint() {
+        val show = selectedCategory == Local.KEY && Local.currentCity(this) == null
+        localHint.visibility = if (show) View.VISIBLE else View.GONE
+        localHint.findViewById<TextView>(R.id.local_enable_location).visibility =
+            if (hasLocationPermission()) View.GONE else View.VISIBLE
     }
 
     /** Evidenzia la sezione scelta: sfondo a pillola e testo in grassetto. */
@@ -339,7 +373,10 @@ class MainActivity : AppCompatActivity() {
         val textMuted = themeColor(R.attr.app_muted)
         for (i in 0 until categoriesRow.childCount) {
             val chip = categoriesRow.getChildAt(i) as TextView
-            val selected = chip.tag == selectedCategory
+            val name = chip.tag as String
+            // L'etichetta della sezione locale è la città, che può cambiare senza riavviare.
+            chip.text = "${iconOf(name)}  ${Sections.labelOf(this, name)}"
+            val selected = name == selectedCategory
             chip.setBackgroundResource(if (selected) R.drawable.chip_selected else 0)
             chip.setTextColor(if (selected) textPrimary else textMuted)
             chip.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
@@ -357,7 +394,7 @@ class MainActivity : AppCompatActivity() {
         "Auto" -> "🚗"
         "Gaming" -> "🎮"
         "Cultura" -> "🎭"
-        "Cremona" -> "📍"
+        Local.KEY -> "📍"
         else -> "•"
     }
 
@@ -389,15 +426,50 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
-    /** Nome del comune dalle coordinate (Geocoder di Android). Null se non disponibile. */
+    /** Comune e provincia dalle coordinate (Geocoder di Android). Null se non disponibile. */
     @Suppress("DEPRECATION")
-    private fun cityName(location: Location): String? = try {
+    private fun cityAndProvince(location: Location): Pair<String?, String?>? = try {
         Geocoder(this, Locale.ITALIAN)
             .getFromLocation(location.latitude, location.longitude, 1)
             ?.firstOrNull()
-            ?.let { it.locality ?: it.subAdminArea ?: it.adminArea }
+            ?.let { address ->
+                val city = address.locality ?: address.subAdminArea ?: address.adminArea
+                city to (address.subAdminArea ?: address.adminArea)
+            }
     } catch (e: Exception) {
         null
+    }
+
+    /**
+     * Notizie locali da Google News sulla città. Se ne arrivano meno di [Local.MIN_RESULTS],
+     * aggiunge la provincia alla ricerca. Ogni passo è protetto: un errore non blocca il resto.
+     */
+    private fun fetchLocal(city: String, province: String?): List<NewsItem> {
+        val found = mutableListOf<NewsItem>()
+        try {
+            found += FeedParser.fetchFeed(Local.feedUrl(city))
+        } catch (e: Exception) {
+            // Ricerca della città non riuscita: si prova comunque con la provincia.
+        }
+        if (found.size < Local.MIN_RESULTS && !province.isNullOrBlank() && province != city) {
+            try {
+                found += FeedParser.fetchFeed(Local.feedUrl("$city $province"))
+            } catch (e: Exception) {
+                // Anche questa ricerca può fallire: restano le notizie già trovate.
+            }
+        }
+        // Deduplica per link e per titolo simile.
+        val links = mutableSetOf<String>()
+        val titles = mutableSetOf<String>()
+        val result = mutableListOf<NewsItem>()
+        for (item in found) {
+            val key = item.title.lowercase(Locale.ITALIAN).replace(Regex("[^\\p{L}\\p{N}]"), "")
+            if (item.link in links || key in titles) continue
+            links += item.link
+            titles += key
+            result += item.copy(category = Local.KEY)
+        }
+        return result
     }
 
     private fun formatDate(raw: String): String {

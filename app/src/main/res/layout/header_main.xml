@@ -23,7 +23,7 @@
             android:textSize="30sp"
             android:textStyle="bold" />
 
-        <!-- Meteo attuale (Cremona): icona e temperatura. -->
+        <!-- Meteo attuale nella posizione del telefono: icona e temperatura. -->
         <TextView
             android:id="@+id/weather"
             android:layout_width="wrap_content"
@@ -62,5 +62,53 @@
         android:textColor="?attr/app_text"
         android:textColorHint="?attr/app_muted"
         android:textSize="16sp" />
+
+    <!-- Sezione locale senza città: spiega come attivarla, senza bloccare il resto del feed. -->
+    <LinearLayout
+        android:id="@+id/local_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/card_bg"
+        android:clipToOutline="true"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Non riesco a trovare la tua posizione. Attiva la posizione o scrivi la città nelle Impostazioni."
+            android:textColor="?attr/app_text"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingTop="12dp">
+
+            <TextView
+                android:id="@+id/local_enable_location"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingEnd="20dp"
+                android:text="Attiva posizione"
+                android:textColor="?attr/app_accent"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/local_open_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Scrivi la città"
+                android:textColor="?attr/app_accent"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
 
 </LinearLayout>

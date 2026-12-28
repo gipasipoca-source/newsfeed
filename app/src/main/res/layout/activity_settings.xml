@@ -281,6 +281,58 @@
                     android:textSize="17sp" />
             </LinearLayout>
 
+            <!-- Città per la sezione locale: se vuota, viene rilevata dalla posizione. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/card_bg"
+                android:clipToOutline="true"
+                android:orientation="vertical"
+                android:paddingBottom="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="4dp"
+                    android:text="Città per le notizie locali"
+                    android:textColor="?attr/app_muted"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="8dp"
+                    android:text="Lascia vuoto per usare la posizione del telefono"
+                    android:textColor="?attr/app_muted"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/city_override"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:background="@drawable/search_bg"
+                    android:hint="Es. Cesate"
+                    android:inputType="textCapWords"
+                    android:maxLines="1"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:textColor="?attr/app_text"
+                    android:textColorHint="?attr/app_muted"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
             <!-- Diagnostica delle notifiche: ultimo controllo e prova. -->
             <LinearLayout
                 android:layout_width="match_parent"
