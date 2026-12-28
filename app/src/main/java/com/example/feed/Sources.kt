@@ -53,7 +53,12 @@ object Sources {
      * e senza ripetizioni del tipo "ANSA ANSA".
      */
     fun displayName(raw: String): String {
-        val base = raw.substringBefore(" - ").trim()
+        var base = raw.substringBefore(" - ").trim()
+        // Domini al posto del nome: "www.repubblica.it" → "Repubblica".
+        val domain = Regex("^(?:www\\.)?([a-z0-9-]+)\\.(?:it|com|net|org|eu|tv)$", RegexOption.IGNORE_CASE)
+        domain.find(base)?.let { m ->
+            base = m.groupValues[1].replaceFirstChar { it.uppercaseChar() }
+        }
         val n = base.length
         if (n % 2 == 1 && n >= 3) {
             val k = (n - 1) / 2

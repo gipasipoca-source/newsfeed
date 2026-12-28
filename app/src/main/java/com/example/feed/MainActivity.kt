@@ -348,7 +348,12 @@ class MainActivity : AppCompatActivity() {
         }
         shown.clear()
         // "Tutti" si mescola tra testate e categorie; le altre sezioni seguono il punteggio.
-        shown += Personal.arrange(this, matching, mixed = selectedCategory == ALL_CATEGORY)
+        shown += Personal.arrange(
+            this,
+            matching,
+            mixed = selectedCategory == ALL_CATEGORY,
+            locale = selectedCategory == Local.KEY
+        )
         adapter.notifyDataSetChanged()
     }
 
@@ -404,7 +409,8 @@ class MainActivity : AppCompatActivity() {
         return value.data
     }
 
-    private fun loadImage(url: String, view: ImageView) {
+    /** Carica la foto in background. [key] è il link della notizia: serve a non mostrarla su una riga riciclata. */
+    private fun loadImage(url: String, view: ImageView, key: String) {
         imageCache[url]?.let {
             view.setImageBitmap(it)
             return
@@ -420,7 +426,7 @@ class MainActivity : AppCompatActivity() {
                 mainHandler.post {
                     imageCache[url] = bitmap
                     // La vista può essere stata riciclata per un'altra notizia.
-                    if (view.tag == url) view.setImageBitmap(bitmap)
+                    if (view.tag == key) view.setImageBitmap(bitmap)
                 }
             }
         }.start()
@@ -441,8 +447,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Notizie locali da Google News sulla città. Se ne arrivano meno di [Local.MIN_RESULTS],
-     * aggiunge la provincia alla ricerca. Ogni passo è protetto: un errore non blocca il resto.
+     * Notizie locali da Google News sulla città. Se le notizie recenti sono meno di [Local.MIN_RECENT],
+     * allarga la ricerca alla provincia. Scarta le notizie più vecchie di [Local.MAX_AGE_DAYS] giorni.
+     * Ogni passo è protetto: un errore non blocca il resto.
      */
     private fun fetchLocal(city: String, province: String?): List<NewsItem> {
         val found = mutableListOf<NewsItem>()
@@ -451,9 +458,10 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             // Ricerca della città non riuscita: si prova comunque con la provincia.
         }
-        if (found.size < Local.MIN_RESULTS && !province.isNullOrBlank() && province != city) {
+        val recent = found.count { Dates.isRecent(it.published, Local.MAX_AGE_DAYS) }
+        if (recent < Local.MIN_RECENT && !province.isNullOrBlank() && province != city) {
             try {
-                found += FeedParser.fetchFeed(Local.feedUrl("$city $province"))
+                found += FeedParser.fetchFeed(Local.feedUrl(province))
             } catch (e: Exception) {
                 // Anche questa ricerca può fallire: restano le notizie già trovate.
             }
@@ -463,6 +471,7 @@ class MainActivity : AppCompatActivity() {
         val titles = mutableSetOf<String>()
         val result = mutableListOf<NewsItem>()
         for (item in found) {
+            if (Dates.isTooOld(item.published, Local.MAX_AGE_DAYS)) continue
             val key = item.title.lowercase(Locale.ITALIAN).replace(Regex("[^\\p{L}\\p{N}]"), "")
             if (item.link in links || key in titles) continue
             links += item.link
@@ -472,15 +481,8 @@ class MainActivity : AppCompatActivity() {
         return result
     }
 
-    private fun formatDate(raw: String): String {
-        if (raw.isEmpty()) return ""
-        return try {
-            val parsed = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH).parse(raw)
-            SimpleDateFormat("dd MMM · HH:mm", Locale.ITALIAN).format(parsed!!)
-        } catch (e: Exception) {
-            raw.take(16)
-        }
-    }
+    /** Data della card in ora di Roma; vuota se la data non si legge. */
+    private fun formatDate(raw: String): String = Dates.label(raw)
 
     private inner class NewsAdapter : BaseAdapter() {
         override fun getCount(): Int = shown.size
@@ -492,7 +494,9 @@ class MainActivity : AppCompatActivity() {
         override fun getViewTypeCount(): Int = 2
 
         // Ogni quattro notizie: una grande con immagine, poi tre compatte.
-        override fun getItemViewType(position: Int): Int = if (position % 4 == 0) 0 else 1
+        // La grande serve solo se c'è una foto: senza foto la notizia resta una card di testo compatta.
+        override fun getItemViewType(position: Int): Int =
+            if (position % 4 == 0 && effectiveImage(shown[position]) != null) 0 else 1
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             val item = shown[position]
@@ -527,18 +531,28 @@ class MainActivity : AppCompatActivity() {
                 showItemMenu(anchor, item)
             }
 
+            // Foto dal feed, oppure dalla pagina dell'articolo se il feed non la contiene (es. Google News).
+            val url = effectiveImage(item)
+            if (url == null && item.imageUrl.isEmpty()) {
+                ArticleImages.request(this@MainActivity, item.link) { adapter.notifyDataSetChanged() }
+            }
+            // Il tag è il link dell'articolo: una foto arrivata tardi non finisce su un'altra riga riciclata.
             val image = view.findViewById<ImageView>(R.id.image)
-            image.tag = item.imageUrl
+            image.tag = item.link
             image.setImageBitmap(null)
-            if (item.imageUrl.isEmpty()) {
+            if (url == null) {
                 image.visibility = View.GONE
             } else {
                 image.visibility = View.VISIBLE
-                loadImage(item.imageUrl, image)
+                loadImage(url, image, item.link)
             }
             return view
         }
     }
+
+    /** Foto della notizia: quella del feed, altrimenti quella trovata nella pagina dell'articolo. */
+    private fun effectiveImage(item: NewsItem): String? =
+        item.imageUrl.ifEmpty { null } ?: ArticleImages.imageFor(this, item.link)
 
     private fun shareItem(item: NewsItem) {
         val send = Intent(Intent.ACTION_SEND).apply {

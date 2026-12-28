@@ -16,8 +16,11 @@ object Local {
     /** Etichetta usata quando la città non è nota. */
     const val UNKNOWN_LABEL = "Vicino a te"
 
-    /** Sotto questo numero di notizie si aggiunge la provincia alla ricerca. */
-    const val MIN_RESULTS = 8
+    /** Se per la città restano meno di così tante notizie recenti, la ricerca si allarga alla provincia. */
+    const val MIN_RECENT = 5
+
+    /** Notizie locali più vecchie di così non vengono mostrate. */
+    const val MAX_AGE_DAYS = 45
 
     private const val PREFS = "local"
     private const val KEY_OVERRIDE = "city_override"

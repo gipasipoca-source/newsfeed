@@ -55,7 +55,7 @@ object FeedParser {
         "https://news.google.com/rss/search?q=scienza+OR+spazio+OR+astronomia&hl=it&gl=IT&ceid=IT:it"
     )
 
-    private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) FeedApp/1.4.1"
+    private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) FeedApp/1.4.2"
     private val imgRegex = Regex("<img[^>]+src=[\"']([^\"']+)[\"']", RegexOption.IGNORE_CASE)
 
     /** Sezione a cui appartiene ogni fonte, usata dalla barra delle sezioni. */
