@@ -60,7 +60,7 @@ object Updates {
     const val STATUS_AVAILABLE = "available"
     const val STATUS_ERROR = "error"
 
-    private const val REPO_API = "https://api.github.com/repos/gipasipoca-source/Feed/releases/latest"
+    private const val REPO_API = "https://api.github.com/repos/gipasipoca-source/newsfeed/releases/latest"
 
     /** Release trovata su GitHub, con il solo APK. */
     data class Release(

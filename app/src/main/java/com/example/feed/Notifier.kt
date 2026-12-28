@@ -111,7 +111,7 @@ object Notifier {
             context,
             NewsItem(
                 title = Lang.text(context, R.string.notif_test_title),
-                link = "https://github.com/gipasipoca-source/Feed",
+                link = "https://github.com/gipasipoca-source/newsfeed",
                 source = Lang.text(context, R.string.notif_test_source),
                 imageUrl = "",
                 published = "",
