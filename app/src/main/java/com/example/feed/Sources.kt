@@ -48,6 +48,23 @@ object Sources {
     private const val PREFS = "settings"
     private const val KEY_DISABLED = "disabled_sources"
 
+    /**
+     * Nome della testata da mostrare: tolto il suffisso dopo " - " (es. "ANSA - Cronaca" → "ANSA")
+     * e senza ripetizioni del tipo "ANSA ANSA".
+     */
+    fun displayName(raw: String): String {
+        val base = raw.substringBefore(" - ").trim()
+        val n = base.length
+        if (n % 2 == 1 && n >= 3) {
+            val k = (n - 1) / 2
+            if (base.substring(0, k) == base.substring(k + 1)) return base.substring(0, k).trim()
+        } else if (n % 2 == 0 && n >= 2) {
+            val h = n / 2
+            if (base.substring(0, h) == base.substring(h)) return base.substring(0, h).trim()
+        }
+        return base
+    }
+
     fun nameOf(url: String): String = names[url] ?: url
 
     fun isEnabled(context: Context, url: String): Boolean =

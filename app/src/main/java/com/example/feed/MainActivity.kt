@@ -508,8 +508,12 @@ class MainActivity : AppCompatActivity() {
             val titleView = view.findViewById<TextView>(R.id.title)
             titleView.text = item.title
             ThemeSettings.styleTitle(this@MainActivity, titleView)
-            view.findViewById<TextView>(R.id.source).text = item.source
-            view.findViewById<TextView>(R.id.time).text = formatDate(item.published)
+            view.findViewById<TextView>(R.id.source).text = Sources.displayName(item.source)
+            // L'ora compare solo se la data si legge: niente spazi vuoti.
+            val timeView = view.findViewById<TextView>(R.id.time)
+            val time = formatDate(item.published)
+            timeView.text = time
+            timeView.visibility = if (time.isEmpty()) View.GONE else View.VISIBLE
 
             // Preferito: cuore pieno se la notizia è salvata.
             val favorite = view.findViewById<TextView>(R.id.favorite_button)
