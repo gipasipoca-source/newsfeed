@@ -174,7 +174,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         if (!notificationsAllowed()) addBlockedNotice(card, R.string.notif_blocked)
-        addText(card, getString(R.string.last_check_prefix) + Notifier.lastCheckLabel(this), muted = true, size = 13f, topPad = 14)
+        addText(card, getString(R.string.last_check_format, Notifier.lastCheckLabel(this)), muted = true, size = 13f, topPad = 14)
         pillButton(card, getString(R.string.test_notif)) {
             if (!Notifier.sendTest(this)) {
                 Toast.makeText(this, R.string.notif_blocked, Toast.LENGTH_LONG).show()
@@ -198,7 +198,7 @@ class SettingsActivity : AppCompatActivity() {
             else -> ""
         }
         if (statusLine.isNotEmpty()) addText(card, statusLine, muted = true, size = 14f, topPad = 6)
-        addText(card, getString(R.string.last_check_prefix) + Updates.lastCheckLabel(this), muted = true, size = 13f, topPad = 4)
+        addText(card, getString(R.string.last_check_format, Updates.lastCheckLabel(this)), muted = true, size = 13f, topPad = 4)
 
         pillButton(card, getString(R.string.update_check_button)) { checkUpdatesNow() }
         if (status.status == Updates.STATUS_AVAILABLE) {

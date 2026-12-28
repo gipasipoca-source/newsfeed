@@ -30,6 +30,7 @@
     <string name="city_desc">Leave empty to use the phone location</string>
     <string name="city_hint">E.g. Cesate</string>
     <string name="last_check_prefix">Last check: </string>
+    <string name="last_check_format">Last check: %1$s</string>
     <string name="last_check_never">never</string>
     <string name="test_notif">Test notification</string>
     <string name="notif_blocked">Feed notifications are blocked: enable them in Android settings</string>
