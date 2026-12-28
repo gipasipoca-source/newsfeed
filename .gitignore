@@ -1,0 +1,13 @@
+# Chiavi di firma e segreti: non vanno mai nel repository.
+*.keystore
+*.jks
+*.p12
+keystore.properties
+local.properties
+signing.env
+
+# Output di build
+build/
+.gradle/
+.idea/
+*.iml
