@@ -65,11 +65,14 @@ class MainActivity : AppCompatActivity() {
         // Tiene notizie e meteo tra una ricreazione e l'altra (cambio tema, rotazione),
         // così non spariscono mentre l'app ricarica.
         private var lastItems: List<NewsItem> = emptyList()
-        private var lastWeather: String? = null
+        private var lastWeather: WeatherNow? = null
+        private var lastCity: String? = null
         // Lingua con cui sono state caricate le notizie in memoria: non si mescolano lingue diverse.
         private var lastItemsLanguage = ""
     }
     private lateinit var weatherView: TextView
+    private lateinit var weatherIconView: ImageView
+    private lateinit var weatherTempView: TextView
     private var appliedTheme = -1
     private var appliedSections: List<String> = emptyList()
     private var appliedSources: List<String> = emptyList()
@@ -117,6 +120,8 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
         weatherView = header.findViewById(R.id.weather)
+        weatherIconView = header.findViewById(R.id.weather_icon)
+        weatherTempView = header.findViewById(R.id.weather_temp)
         ThemeSettings.styleTitle(this, header.findViewById(R.id.app_title))
 
         // Barra delle sezioni: una pillola per ogni categoria.
@@ -178,7 +183,7 @@ class MainActivity : AppCompatActivity() {
             items += lastItems
             applyFilter(currentQuery)
         }
-        lastWeather?.let { weatherView.text = it }
+        if (lastCity != null || lastWeather != null) showWeather(lastCity, lastWeather)
 
         if (!hasLocationPermission()) {
             locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -264,11 +269,11 @@ class MainActivity : AppCompatActivity() {
             val lat = location?.latitude ?: Local.lastLatitude(this)
             val lon = location?.longitude ?: Local.lastLongitude(this)
             val weather = if (lat != null && lon != null) fetchWeather(lat, lon) else null
-            val label = listOfNotNull(city, weather).joinToString("  ")
             runOnUiThread {
-                if (label.isNotEmpty()) {
-                    weatherView.text = label
-                    lastWeather = label
+                if (city != null || weather != null) {
+                    showWeather(city, weather)
+                    lastCity = city
+                    lastWeather = weather
                 }
                 items.clear()
                 // Prima le notizie con foto: sortedByDescending è stabile, quindi l'ordine interno resta.
@@ -330,26 +335,41 @@ class MainActivity : AppCompatActivity() {
      * Meteo attuale nella posizione indicata con Open-Meteo (gratuito, senza chiave).
      * Restituisce null se non c'è connessione.
      */
-    private fun fetchWeather(lat: Double, lon: Double): String? = try {
+    private fun fetchWeather(lat: Double, lon: Double): WeatherNow? = try {
         val url = "https://api.open-meteo.com/v1/forecast" +
             "?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code"
         val body = FeedParser.openConnection(url).inputStream.bufferedReader().use { it.readText() }
         val current = JSONObject(body).getJSONObject("current")
         val temp = Math.round(current.getDouble("temperature_2m"))
-        "${weatherIcon(current.getInt("weather_code"))} ${temp}°"
+        WeatherNow(current.getInt("weather_code"), temp.toString())
     } catch (e: Exception) {
         null
     }
 
-    private fun weatherIcon(code: Int): String = when (code) {
-        0 -> "☀️"
-        1, 2 -> "⛅"
-        3 -> "☁️"
-        45, 48 -> "🌫️"
-        in 51..67, in 80..82 -> "🌧️"
-        in 71..77, 85, 86 -> "❄️"
-        in 95..99 -> "⛈️"
-        else -> "🌡️"
+    /** Città, icona e temperatura nell'intestazione. Senza un valore, la parte resta vuota. */
+    private fun showWeather(city: String?, now: WeatherNow?) {
+        weatherView.text = city.orEmpty()
+        weatherView.visibility = if (city.isNullOrEmpty()) View.GONE else View.VISIBLE
+        if (now != null) {
+            weatherIconView.setImageResource(weatherIcon(now.code))
+            weatherIconView.visibility = View.VISIBLE
+            weatherTempView.text = "${now.temp}°"
+        } else {
+            weatherIconView.visibility = View.GONE
+            weatherTempView.text = ""
+        }
+    }
+
+    /** Icona vettoriale del meteo, in stile Google. Codici da Open-Meteo (WMO). */
+    private fun weatherIcon(code: Int): Int = when (code) {
+        0 -> R.drawable.ic_weather_sun
+        1, 2 -> R.drawable.ic_weather_partly
+        3 -> R.drawable.ic_weather_cloud
+        45, 48 -> R.drawable.ic_weather_fog
+        in 51..67, in 80..82 -> R.drawable.ic_weather_rain
+        in 71..77, 85, 86 -> R.drawable.ic_weather_snow
+        in 95..99 -> R.drawable.ic_weather_storm
+        else -> R.drawable.ic_weather_cloud
     }
 
     private fun applyFilter(query: String) {
