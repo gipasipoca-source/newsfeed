@@ -42,7 +42,7 @@ object SegmentedSelector {
         options.groupBy { it.row }.toSortedMap().values.forEach { rowOptions ->
             val container = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
-                background = pill(themeColor(context, R.attr.app_segmented_bg), 0, dp)
+                background = pill(themeColor(context, R.attr.app_segmented_bg), radius = dp(100).toFloat())
                 setPadding(dp(4), dp(4), dp(4), dp(4))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -61,7 +61,7 @@ object SegmentedSelector {
                         themeColor(context, if (isSelected) R.attr.app_segmented_text else R.attr.app_segmented_muted)
                     )
                     background = if (isSelected) {
-                        pill(themeColor(context, R.attr.app_segmented_selected), dp(1), dp, themeColor(context, R.attr.app_border))
+                        pill(themeColor(context, R.attr.app_segmented_selected), strokeWidth = dp(1), radius = dp(100).toFloat(), strokeColor = themeColor(context, R.attr.app_border))
                     } else {
                         null
                     }
@@ -86,10 +86,11 @@ object SegmentedSelector {
         return root
     }
 
-    private fun pill(color: Int, strokeWidth: Int, dp: (Int) -> Int, strokeColor: Int = 0): GradientDrawable =
+    /** Forma a pillola: angoli completamente arrotondati, bordo opzionale. */
+    private fun pill(color: Int, strokeWidth: Int = 0, radius: Float, strokeColor: Int = 0): GradientDrawable =
         GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(100).toFloat()
+            cornerRadius = radius
             setColor(color)
             if (strokeWidth > 0) setStroke(strokeWidth, strokeColor)
         }
