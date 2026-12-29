@@ -73,6 +73,8 @@
     <string name="support_paypal_sub">Donazione libera</string>
     <string name="support_kofi">Ko-fi</string>
     <string name="support_kofi_sub">Offrimi un caffè</string>
+    <string name="support_heading">Sostieni il progetto</string>
+    <string name="support_body">Feed è gratuita, senza pubblicità e senza tracciamento. Se la trovi utile, puoi sostenere lo sviluppo con una piccola donazione.</string>
     <string name="no_app_for_link">Nessuna app disponibile per aprire il link</string>
     <string name="updates_title">Aggiornamenti</string>
     <string name="update_current">Versione attuale: %1$s</string>

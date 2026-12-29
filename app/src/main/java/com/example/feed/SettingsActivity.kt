@@ -311,13 +311,52 @@ class SettingsActivity : AppCompatActivity() {
     private fun addSupportSection() {
         sectionLabel(getString(R.string.support_title))
         val card = card()
-        // Due pulsanti come in Voltly: PayPal e Ko-fi, aperti nel browser.
-        pillButton(card, getString(R.string.support_paypal)) {
+        card.gravity = Gravity.CENTER_HORIZONTAL
+        // Come la sezione donazioni di Voltly: titolo, testo e due pulsanti affiancati.
+        card.addView(TextView(this).apply {
+            text = getString(R.string.support_heading)
+            gravity = Gravity.CENTER
+            textSize = 18f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(themeColor(R.attr.app_text))
+        })
+        card.addView(TextView(this).apply {
+            text = getString(R.string.support_body)
+            gravity = Gravity.CENTER
+            textSize = 14f
+            setTextColor(themeColor(R.attr.app_muted))
+            setPadding(0, pad(8), 0, 0)
+        })
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = pad(16) }
+        }
+        row.addView(supportButton(getString(R.string.support_paypal)) {
             Support.open(this, Support.PAYPAL_URL)
-        }
-        pillButton(card, getString(R.string.support_kofi)) {
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = pad(6) })
+        row.addView(supportButton(getString(R.string.support_kofi)) {
             Support.open(this, Support.KOFI_URL)
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = pad(6) })
+        card.addView(row)
+    }
+
+    private fun supportButton(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        gravity = Gravity.CENTER
+        minHeight = pad(52)
+        textSize = 16f
+        setTypeface(null, Typeface.BOLD)
+        setTextColor(themeColor(R.attr.app_segmented_text))
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = pad(12).toFloat()
+            setColor(themeColor(R.attr.app_segmented_selected))
         }
+        setOnClickListener { onClick() }
+    }
     }
 
     private fun supportRow(parent: LinearLayout, title: String, subtitle: String, onClick: () -> Unit) {
