@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.feed"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.5.5"
+        versionCode = 14
+        versionName = "1.5.6"
     }
 
     // La firma di rilascio arriva solo dalle variabili d'ambiente (GitHub Secrets).

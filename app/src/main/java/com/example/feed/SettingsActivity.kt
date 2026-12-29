@@ -77,9 +77,9 @@ class SettingsActivity : AppCompatActivity() {
         addThemeSection()
         addNewsSection()
         addUpdatesSection()
+        addSupportSection()
         addSourcesSection()
         addCitySection()
-        addSupportSection()
     }
 
     // --- Lingua -------------------------------------------------------------------------------
@@ -311,10 +311,11 @@ class SettingsActivity : AppCompatActivity() {
     private fun addSupportSection() {
         sectionLabel(getString(R.string.support_title))
         val card = card()
-        supportRow(card, getString(R.string.support_paypal), getString(R.string.support_paypal_sub)) {
+        // Due pulsanti come in Voltly: PayPal e Ko-fi, aperti nel browser.
+        pillButton(card, getString(R.string.support_paypal)) {
             Support.open(this, Support.PAYPAL_URL)
         }
-        supportRow(card, getString(R.string.support_kofi), getString(R.string.support_kofi_sub)) {
+        pillButton(card, getString(R.string.support_kofi)) {
             Support.open(this, Support.KOFI_URL)
         }
     }
