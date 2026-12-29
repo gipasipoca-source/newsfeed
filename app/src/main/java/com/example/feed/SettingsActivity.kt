@@ -357,7 +357,6 @@ class SettingsActivity : AppCompatActivity() {
         }
         setOnClickListener { onClick() }
     }
-    }
 
     private fun supportRow(parent: LinearLayout, title: String, subtitle: String, onClick: () -> Unit) {
         val row = LinearLayout(this).apply {
