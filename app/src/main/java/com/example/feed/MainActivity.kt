@@ -239,15 +239,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadFeeds() {
         swipe.isRefreshing = true
+        // Mostra subito le notizie salvate: il download aggiorna la lista quando arriva.
+        val cached = loadCache()
+        if (cached.isNotEmpty() && items.isEmpty()) {
+            items += cached.sortedByDescending { it.imageUrl.isNotEmpty() }
+            applyFilter(currentQuery)
+            updateChips()
+            updateLocalHint()
+        }
         Thread {
             val fresh = mutableListOf<NewsItem>()
-            for (source in Sources.activeSources(this)) {
-                try {
-                    fresh += FeedParser.fetchSource(source)
-                } catch (e: Exception) {
-                    // Un feed che non risponde non blocca gli altri.
+            // Feed scaricati in parallelo: uno lento o che non risponde non blocca gli altri.
+            val pool = java.util.concurrent.Executors.newFixedThreadPool(8)
+            val jobs = Sources.activeSources(this).map { source ->
+                pool.submit<List<NewsItem>> {
+                    try {
+                        FeedParser.fetchSource(source)
+                    } catch (e: Exception) {
+                        emptyList()
+                    }
                 }
             }
+            for (job in jobs) fresh += job.get()
+            pool.shutdown()
             // Posizione: aggiorna la città rilevata, poi scarica le notizie locali della città.
             val location = lastKnownLocation()
             val geo = location?.let { cityAndProvince(it) }
