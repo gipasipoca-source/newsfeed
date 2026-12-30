@@ -27,6 +27,7 @@ object Catalog {
         src("it", "La Stampa", "https://www.lastampa.it/rss/copertina.xml", "Attualità"),
         src("it", "Corriere dello Sport", "https://www.corrieredellosport.it/rss", "Sport"),
         src("it", "RaiNews Sport", "https://www.rainews.it/rss/sport", "Sport"),
+        src("it", "Coming Soon", "https://www.comingsoon.it/feedrss/", "Cultura"),
         src("it", "Multiplayer.it", "https://multiplayer.it/feed/rss/articoli/", "Gaming"),
         src("it", "IGN", "https://www.ign.com/rss/v2/articles/feed", "Gaming"),
         src("it", "HDblog", "https://hdblog.it/feed", "Tecnologia"),
