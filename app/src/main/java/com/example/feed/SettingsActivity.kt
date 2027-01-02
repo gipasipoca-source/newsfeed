@@ -121,10 +121,10 @@ class SettingsActivity : AppCompatActivity() {
             SegmentOption(ThemeSettings.CHOICE_DARK, getString(R.string.theme_dark), 1f, 0)
         )
         if (ThemeSettings.dynamicAvailable()) {
-            options.add(SegmentOption(ThemeSettings.CHOICE_DYNAMIC, getString(R.string.theme_dynamic), 1f, 0))
+            options.add(SegmentOption(ThemeSettings.CHOICE_DYNAMIC, getString(R.string.theme_dynamic), 1f, 1))
         }
         options.add(SegmentOption(ThemeSettings.CHOICE_AMOLED, getString(R.string.theme_amoled), 1f, 1))
-        options.add(SegmentOption(ThemeSettings.CHOICE_NEWSPAPER, getString(R.string.theme_newspaper), 2f, 1))
+        options.add(SegmentOption(ThemeSettings.CHOICE_NEWSPAPER, getString(R.string.theme_newspaper), 2f, 2))
         segmented(
             card,
             options,

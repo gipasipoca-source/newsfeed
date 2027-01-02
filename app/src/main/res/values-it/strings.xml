@@ -12,7 +12,7 @@
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
     <string name="theme_auto">Automatico</string>
-    <string name="theme_amoled">amoled</string>
+    <string name="theme_amoled">Amoled</string>
     <string name="theme_dynamic">Dinamico</string>
     <string name="theme_newspaper">Giornale</string>
     <string name="theme_hint">Giornale segue chiaro e scuro del dispositivo.</string>
