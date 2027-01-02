@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema Dinamico (Android 12+), versione scura: colori dello sfondo del telefono. -->
+    <style name="Theme.Feed.Dynamic" parent="Theme.Feed">
+        <item name="app_bg">@android:color/system_neutral1_900</item>
+        <item name="app_surface">@android:color/system_neutral1_800</item>
+        <item name="app_text">@android:color/system_neutral1_100</item>
+        <item name="app_muted">@android:color/system_neutral2_200</item>
+        <item name="app_accent">@android:color/system_accent1_200</item>
+        <item name="app_placeholder">@android:color/system_neutral1_800</item>
+        <item name="app_border">#00000000</item>
+        <item name="app_segmented_bg">@android:color/system_neutral1_700</item>
+        <item name="app_segmented_selected">@android:color/system_neutral1_800</item>
+        <item name="app_segmented_text">@android:color/system_neutral1_100</item>
+        <item name="app_segmented_muted">@android:color/system_neutral2_200</item>
+        <item name="app_segmented_border">#00000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
