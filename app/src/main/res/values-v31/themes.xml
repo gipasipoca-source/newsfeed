@@ -10,7 +10,7 @@
         <item name="app_placeholder">@android:color/system_neutral1_100</item>
         <item name="app_border">#00000000</item>
         <item name="app_segmented_bg">@android:color/system_neutral1_100</item>
-        <item name="app_segmented_selected">@android:color/system_neutral1_10</item>
+        <item name="app_segmented_selected">@android:color/system_neutral1_0</item>
         <item name="app_segmented_text">@android:color/system_neutral1_900</item>
         <item name="app_segmented_muted">@android:color/system_neutral2_700</item>
         <item name="app_segmented_border">#00000000</item>
